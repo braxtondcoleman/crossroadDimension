@@ -1,0 +1,447 @@
+{
+  "version": 1,
+
+  "settings": {
+    "preventImmediateRepeats": 3,
+    "noWorkChance": 0.08
+  },
+
+  "ranks": {
+    "recruit": {
+      "displayName": "Recruit",
+      "guildProgress": 0
+    },
+    "apprentice": {
+      "displayName": "Apprentice",
+      "guildProgress": 100
+    },
+    "journeyman": {
+      "displayName": "Journeyman",
+      "guildProgress": 250
+    },
+    "expert": {
+      "displayName": "Expert",
+      "guildProgress": 500
+    },
+    "master": {
+      "displayName": "Master",
+      "guildProgress": 1000
+    }
+  },
+
+  "rewardPools": {
+    "common": [
+      {
+        "item": "minecraft:emerald",
+        "min": 6,
+        "max": 18,
+        "weight": 40
+      },
+      {
+        "item": "minecraft:coal",
+        "min": 16,
+        "max": 48,
+        "weight": 25
+      },
+      {
+        "item": "minecraft:bread",
+        "min": 4,
+        "max": 12,
+        "weight": 15
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "min": 2,
+        "max": 8,
+        "weight": 20
+      }
+    ],
+
+    "uncommon": [
+      {
+        "item": "minecraft:iron_pickaxe",
+        "weight": 35
+      },
+      {
+        "item": "minecraft:iron_axe",
+        "weight": 35
+      },
+      {
+        "item": "minecraft:enchanted_book",
+        "weight": 30
+      }
+    ],
+
+    "rare": [
+      {
+        "item": "crossroadscore:wisp_jar",
+        "weight": 1
+      }
+    ]
+  },
+
+  "professions": {
+
+    "logging": {
+
+      "displayName": "Logging",
+
+      "icon": "logging_icon",
+
+      "primaryTool": "axe",
+
+      "enchantment": "tree_feller",
+
+      "promotionRewards": {
+
+        "apprentice": {
+          "unlockEnchantmentLevel": 1
+        },
+
+        "journeyman": {
+          "unlockEnchantmentLevel": 2,
+          "durabilitySaveChance": 0.10
+        },
+
+        "expert": {
+          "unlockEnchantmentLevel": 3,
+          "durabilitySaveChance": 0.20,
+          "unlockRewardPools": [
+            "rare"
+          ]
+        },
+
+        "master": {
+          "unlockEnchantmentLevel": 4,
+          "durabilitySaveChance": 0.30
+        }
+
+      },
+
+      "contracts": [
+
+        {
+          "id": "oak_logs_16",
+          "category": "harvest",
+          "event": "break_block",
+          "target": "#minecraft:oak_logs",
+          "amount": 16,
+          "guildProgress": 10,
+          "rewardPool": "common",
+          "weight": 40
+        },
+
+        {
+          "id": "oak_logs_32",
+          "category": "harvest",
+          "event": "break_block",
+          "target": "#minecraft:oak_logs",
+          "amount": 32,
+          "guildProgress": 15,
+          "rewardPool": "common",
+          "weight": 30
+        },
+
+        {
+          "id": "birch_logs_24",
+          "category": "harvest",
+          "event": "break_block",
+          "target": "#minecraft:birch_logs",
+          "amount": 24,
+          "guildProgress": 12,
+          "rewardPool": "common",
+          "weight": 25
+        },
+
+        {
+          "id": "spruce_logs_24",
+          "category": "harvest",
+          "event": "break_block",
+          "target": "#minecraft:spruce_logs",
+          "amount": 24,
+          "guildProgress": 12,
+          "rewardPool": "common",
+          "weight": 25
+        },
+
+        {
+          "id": "any_logs_64",
+          "category": "harvest",
+          "event": "break_block",
+          "target": "#crossroadscore:logging_logs",
+          "amount": 64,
+          "guildProgress": 20,
+          "rewardPool": "common",
+          "weight": 18
+        },
+
+        {
+          "id": "break_leaves_64",
+          "category": "harvest",
+          "event": "break_block",
+          "target": "#minecraft:leaves",
+          "amount": 64,
+          "guildProgress": 18,
+          "rewardPool": "common",
+          "weight": 18
+        },
+
+        {
+          "id": "strip_logs_24",
+          "category": "forestry",
+          "event": "strip_log",
+          "target": "#crossroadscore:logging_logs",
+          "amount": 24,
+          "guildProgress": 18,
+          "rewardPool": "common",
+          "weight": 15
+        },
+
+        {
+          "id": "craft_planks_64",
+          "category": "crafting",
+          "event": "craft_item",
+          "target": "#minecraft:planks",
+          "amount": 64,
+          "guildProgress": 15,
+          "rewardPool": "common",
+          "weight": 15
+        },
+
+        {
+          "id": "craft_chests_8",
+          "category": "crafting",
+          "event": "craft_item",
+          "target": "minecraft:chest",
+          "amount": 8,
+          "guildProgress": 18,
+          "rewardPool": "uncommon",
+          "weight": 10
+        },
+
+        {
+          "id": "craft_barrels_8",
+          "category": "crafting",
+          "event": "craft_item",
+          "target": "minecraft:barrel",
+          "amount": 8,
+          "guildProgress": 18,
+          "rewardPool": "uncommon",
+          "weight": 10
+        }
+
+      ],
+
+      "promotionContracts": {
+
+        "apprentice": {
+          "event": "break_block",
+          "target": "#crossroadscore:logging_logs",
+          "amount": 128
+        },
+
+        "journeyman": {
+          "event": "break_block",
+          "target": "#crossroadscore:logging_logs",
+          "amount": 256
+        },
+
+        "expert": {
+          "event": "break_block",
+          "target": "#crossroadscore:logging_logs",
+          "amount": 512
+        },
+
+        "master": {
+          "event": "break_block",
+          "target": "#crossroadscore:logging_logs",
+          "amount": 1024
+        }
+
+      }
+
+    },
+
+    "mining": {
+
+  "displayName": "Mining",
+
+  "icon": "mining_icon",
+
+  "primaryTool": "pickaxe",
+
+  "enchantment": "vein_miner",
+
+  "promotionRewards": {
+
+    "apprentice": {
+      "unlockEnchantmentLevel": 1
+    },
+
+    "journeyman": {
+      "unlockEnchantmentLevel": 2,
+      "durabilitySaveChance": 0.10
+    },
+
+    "expert": {
+      "unlockEnchantmentLevel": 3,
+      "durabilitySaveChance": 0.20,
+      "unlockRewardPools": [
+        "rare"
+      ]
+    },
+
+    "master": {
+      "unlockEnchantmentLevel": 4,
+      "durabilitySaveChance": 0.30
+    }
+
+  },
+
+  "contracts": [
+
+    {
+      "id": "stone_64",
+      "category": "stone",
+      "event": "break_block",
+      "target": "minecraft:stone",
+      "amount": 64,
+      "guildProgress": 10,
+      "rewardPool": "common",
+      "weight": 40
+    },
+
+    {
+      "id": "deepslate_64",
+      "category": "stone",
+      "event": "break_block",
+      "target": "minecraft:deepslate",
+      "amount": 64,
+      "guildProgress": 12,
+      "rewardPool": "common",
+      "weight": 30
+    },
+
+    {
+      "id": "andesite_32",
+      "category": "stone",
+      "event": "break_block",
+      "target": "minecraft:andesite",
+      "amount": 32,
+      "guildProgress": 12,
+      "rewardPool": "common",
+      "weight": 25
+    },
+
+    {
+      "id": "granite_32",
+      "category": "stone",
+      "event": "break_block",
+      "target": "minecraft:granite",
+      "amount": 32,
+      "guildProgress": 12,
+      "rewardPool": "common",
+      "weight": 25
+    },
+
+    {
+      "id": "diorite_32",
+      "category": "stone",
+      "event": "break_block",
+      "target": "minecraft:diorite",
+      "amount": 32,
+      "guildProgress": 12,
+      "rewardPool": "common",
+      "weight": 25
+    },
+
+    {
+      "id": "coal_ore_16",
+      "category": "ore",
+      "event": "break_block",
+      "target": "minecraft:coal_ore",
+      "amount": 16,
+      "guildProgress": 18,
+      "rewardPool": "common",
+      "weight": 20
+    },
+
+    {
+      "id": "iron_ore_12",
+      "category": "ore",
+      "event": "break_block",
+      "target": "minecraft:iron_ore",
+      "amount": 12,
+      "guildProgress": 20,
+      "rewardPool": "uncommon",
+      "weight": 18
+    },
+
+    {
+      "id": "copper_ore_16",
+      "category": "ore",
+      "event": "break_block",
+      "target": "minecraft:copper_ore",
+      "amount": 16,
+      "guildProgress": 18,
+      "rewardPool": "common",
+      "weight": 20
+    },
+
+    {
+      "id": "craft_furnace_8",
+      "category": "crafting",
+      "event": "craft_item",
+      "target": "minecraft:furnace",
+      "amount": 8,
+      "guildProgress": 18,
+      "rewardPool": "uncommon",
+      "weight": 10
+    },
+
+    {
+      "id": "craft_stone_bricks_64",
+      "category": "crafting",
+      "event": "craft_item",
+      "target": "minecraft:stone_bricks",
+      "amount": 64,
+      "guildProgress": 18,
+      "rewardPool": "uncommon",
+      "weight": 10
+    }
+
+  ],
+
+  "promotionContracts": {
+
+    "apprentice": {
+      "event": "break_block",
+      "target": "#crossroadscore:mining_blocks",
+      "amount": 128
+    },
+
+    "journeyman": {
+      "event": "break_block",
+      "target": "#crossroadscore:mining_blocks",
+      "amount": 256
+    },
+
+    "expert": {
+      "event": "break_block",
+      "target": "#crossroadscore:mining_blocks",
+      "amount": 512
+    },
+
+    "master": {
+      "event": "break_block",
+      "target": "#crossroadscore:mining_blocks",
+      "amount": 1024
+    }
+
+  }
+
+}
+
+  }
+
+}
