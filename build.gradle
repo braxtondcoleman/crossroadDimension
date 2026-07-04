@@ -29,11 +29,19 @@ sourceSets.main.resources {
 tasks.named('processResources', ProcessResources).configure {
     from("src/main/resources/assets/${mod_id}/geo") {
         include("*.geo.json")
+        exclude("quarter_master.geo.json")
         into("assets/${mod_id}/geckolib/models")
     }
     from("src/main/resources/assets/${mod_id}/animations") {
         include("*.animation.json")
+        exclude("quarter_master.animation.json")
         into("assets/${mod_id}/geckolib/animations")
+    }
+    from("src/main/resources/assets/${mod_id}/geo/quarter_master.geo.json") {
+        into("assets/${mod_id}/geckolib/models/entity")
+    }
+    from("src/main/resources/assets/${mod_id}/animations/quarter_master.animation.json") {
+        into("assets/${mod_id}/geckolib/animations/entity")
     }
 }
 

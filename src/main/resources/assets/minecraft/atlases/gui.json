@@ -1,0 +1,9 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:directory",
+      "source": "gui/contract_desk",
+      "prefix": "gui/contract_desk/"
+    }
+  ]
+}

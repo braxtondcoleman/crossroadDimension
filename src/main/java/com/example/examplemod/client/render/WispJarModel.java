@@ -4,6 +4,7 @@ import com.example.examplemod.CrossroadDimension;
 import com.example.examplemod.item.WispJarItem;
 import com.geckolib.model.GeoModel;
 import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.cache.animation.Animation;
 
 import net.minecraft.resources.Identifier;
 
@@ -12,8 +13,6 @@ public class WispJarModel extends GeoModel<WispJarItem> {
             Identifier.fromNamespaceAndPath(CrossroadDimension.MODID, "wisp_jar");
     private static final Identifier TEXTURE =
             Identifier.fromNamespaceAndPath(CrossroadDimension.MODID, "textures/item/wisp_jar.png");
-    private static final Identifier ANIMATION =
-            Identifier.fromNamespaceAndPath(CrossroadDimension.MODID, "wisp_jar");
 
     @Override
     public Identifier getModelResource(GeoRenderState renderState) {
@@ -25,8 +24,15 @@ public class WispJarModel extends GeoModel<WispJarItem> {
         return TEXTURE;
     }
 
+    /** GeckoLib requires an identifier even for procedural models; animation lookup is disabled below. */
     @Override
     public Identifier getAnimationResource(WispJarItem animatable) {
-        return ANIMATION;
+        return MODEL;
     }
+
+    @Override
+    public Animation getBakedAnimation(WispJarItem animatable, String name) {
+        return null;
+    }
+
 }

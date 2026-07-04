@@ -21,5 +21,16 @@
   "attunement.crossroaddimension.quartz": "Quartz",
   "attunement.crossroaddimension.ancient_debris": "Ancient Debris",
   "key.crossroaddimension.open": "Open Crossroads",
-  "itemGroup.CrossroadDimension": "Crossroads Dimension"
+  "itemGroup.CrossroadDimension": "Crossroads Dimension",
+  "block.crossroaddimension.contract_desk": "Contract Desk",
+  "screen.crossroaddimension.contract_desk": "Guild Contract Desk",
+  "guild.crossroaddimension.mining": "Mining",
+  "guild.crossroaddimension.forestry": "Forestry",
+  "guild.crossroaddimension.collect": "Collect Payment",
+  "guild.crossroaddimension.in_progress": "Work In Progress",
+  "enchantment.crossroaddimension.vein_miner": "Vein Miner",
+  "enchantment.crossroaddimension.tree_capacitor": "Tree Capacitor",
+  "entity.crossroaddimension.quartermaster": "Quartermaster",
+  "guild.crossroaddimension.unstaffed": "The Guild office is not staffed.",
+  "guild.crossroaddimension.sleeping": "The Quartermaster is sleeping. Check back in the morning."
 }

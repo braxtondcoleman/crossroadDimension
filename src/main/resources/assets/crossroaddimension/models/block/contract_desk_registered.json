@@ -1,0 +1,7 @@
+{
+  "parent": "crossroaddimension:block/contract_desk",
+  "textures": {
+    "0": "crossroaddimension:block/contract_desk",
+    "particle": "crossroaddimension:block/contract_desk"
+  }
+}

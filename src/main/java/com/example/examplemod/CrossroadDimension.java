@@ -6,6 +6,11 @@ import com.example.examplemod.client.render.ClientRenderRegistration;
 import com.example.examplemod.network.TravelNetwork;
 import com.example.examplemod.item.WispJarData;
 import com.example.examplemod.item.WispJarItem;
+import com.example.examplemod.guild.ContractDeskBlock;
+import com.example.examplemod.guild.GuildDefinitions;
+import com.example.examplemod.guild.GuildEvents;
+import com.example.examplemod.guild.QuartermasterEntity;
+import com.example.examplemod.guild.GuildOutpostGenerator;
 import com.example.examplemod.portal.CrossroadCrystalBlockEntity;
 import com.example.examplemod.portal.CrossroadsCrystalBlock;
 import com.example.examplemod.portal.RealmCrystalManager;
@@ -26,6 +31,9 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -58,6 +66,7 @@ public class CrossroadDimension {
         public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES = DeferredRegister.create(Registries.PARTICLE_TYPE, MODID);
         public static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(Registries.SOUND_EVENT, MODID);
         public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
+        public static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, MODID);
         // Create a Deferred Register to hold CreativeModeTabs which will all be registered under the "CrossroadDimension" namespace
         public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
@@ -71,6 +80,13 @@ public class CrossroadDimension {
                 properties -> properties.mapColor(MapColor.COLOR_PURPLE).noCollision().lightLevel(state -> 10).strength(-1.0F, 3600000.0F)
         );
         public static final DeferredItem<BlockItem> CROSSROADS_CRYSTAL_ITEM = ITEMS.registerSimpleBlockItem("crossroads_gate", CROSSROADS_CRYSTAL);
+        public static final DeferredBlock<Block> CONTRACT_DESK = BLOCKS.registerBlock("contract_desk", ContractDeskBlock::new,
+                properties -> properties.mapColor(MapColor.WOOD).strength(2.5F).noOcclusion());
+        public static final DeferredItem<BlockItem> CONTRACT_DESK_ITEM = ITEMS.registerSimpleBlockItem("contract_desk", CONTRACT_DESK);
+        public static final ResourceKey<EntityType<?>> QUARTERMASTER_KEY = ResourceKey.create(Registries.ENTITY_TYPE,
+                Identifier.fromNamespaceAndPath(MODID, "quartermaster"));
+        public static final DeferredHolder<EntityType<?>, EntityType<QuartermasterEntity>> QUARTERMASTER = ENTITY_TYPES.register("quartermaster",
+                () -> EntityType.Builder.of(QuartermasterEntity::new, MobCategory.MISC).sized(0.6F, 1.95F).clientTrackingRange(10).build(QUARTERMASTER_KEY));
         public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CrossroadCrystalBlockEntity>> CROSSROADS_CRYSTAL_BLOCK_ENTITY =
                 BLOCK_ENTITY_TYPES.register("crossroads_gate", () -> new BlockEntityType<>(CrossroadCrystalBlockEntity::new, CROSSROADS_CRYSTAL.get()));
 
@@ -117,6 +133,7 @@ public class CrossroadDimension {
                 PARTICLE_TYPES.register(modEventBus);
                 SOUND_EVENTS.register(modEventBus);
                 BLOCK_ENTITY_TYPES.register(modEventBus);
+                ENTITY_TYPES.register(modEventBus);
                 // Register the Deferred Register to the mod event bus so tabs get registered
                 CREATIVE_MODE_TABS.register(modEventBus);
 
@@ -124,9 +141,12 @@ public class CrossroadDimension {
                 // Note that this is necessary if and only if we want *this* class (CrossroadDimension) to respond directly to events.
                 // Do not add this line if there are no @SubscribeEvent-annotated functions in this class, like onServerStarting() below.
                 NeoForge.EVENT_BUS.register(this);
+                NeoForge.EVENT_BUS.register(new GuildEvents());
+                NeoForge.EVENT_BUS.register(new GuildOutpostGenerator());
 
                 // Register the item to a creative tab
                 modEventBus.addListener(this::addCreative);
+                modEventBus.addListener(this::registerEntityAttributes);
 
                 // Register our mod's ModConfigSpec so that FML can create and load the config file for us
                 modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
@@ -136,11 +156,19 @@ public class CrossroadDimension {
                 }
         }
 
+        private void registerEntityAttributes(net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) {
+                event.put(QUARTERMASTER.get(), net.minecraft.world.entity.Mob.createMobAttributes()
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 20.0)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, 0.5)
+                        .build());
+        }
+
         // Add the example block item to the building blocks tab
         private void addCreative(BuildCreativeModeTabContentsEvent event) {
                 if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
                 event.accept(EXAMPLE_BLOCK_ITEM);
                 event.accept(CROSSROADS_CRYSTAL_ITEM);
+                event.accept(CONTRACT_DESK_ITEM);
                 }
         }
 
@@ -148,6 +176,7 @@ public class CrossroadDimension {
         public void onServerStarted(ServerStartedEvent event) {
                 new PocketRealmManager().initialize(event.getServer());
                 new RealmCrystalManager().initialize(event.getServer());
+                GuildDefinitions.load();
         }
 
         private static DeferredHolder<SoundEvent, SoundEvent> registerSound(String name) {

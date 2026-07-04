@@ -4,6 +4,7 @@ import com.example.examplemod.CrossroadDimension;
 import com.example.examplemod.portal.RealmCrystalManager;
 import com.example.examplemod.realm.PocketRealmManager;
 import com.example.examplemod.realm.PocketRealmService;
+import com.example.examplemod.guild.GuildManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,6 +18,7 @@ public class TravelNetwork {
     private static final String NETWORK_VERSION = "1";
     private static final PocketRealmService POCKET_REALM_SERVICE = new PocketRealmService(new PocketRealmManager());
     private static final RealmCrystalManager CRYSTAL_MANAGER = new RealmCrystalManager();
+    private static final GuildManager GUILD_MANAGER = new GuildManager();
 
     public static void register(RegisterPayloadHandlersEvent event) {
         event.registrar(NETWORK_VERSION)
@@ -24,6 +26,9 @@ public class TravelNetwork {
                 .playToServer(CrystalMenuActionPayload.TYPE, CrystalMenuActionPayload.STREAM_CODEC, TravelNetwork::handleCrystalMenuAction)
                 .playToClient(OpenCrystalMenuPayload.TYPE, OpenCrystalMenuPayload.STREAM_CODEC, TravelNetwork::handleOpenCrystalMenu)
                 .playToClient(HudNotificationPayload.TYPE, HudNotificationPayload.STREAM_CODEC, TravelNetwork::handleHudNotification);
+        event.registrar(NETWORK_VERSION)
+                .playToServer(GuildDeskActionPayload.TYPE, GuildDeskActionPayload.STREAM_CODEC, TravelNetwork::handleGuildDeskAction)
+                .playToClient(OpenGuildDeskPayload.TYPE, OpenGuildDeskPayload.STREAM_CODEC, TravelNetwork::handleOpenGuildDesk);
     }
 
     private static void handleTravelConfirmed(TravelConfirmPayload payload, IPayloadContext context) {
@@ -60,6 +65,15 @@ public class TravelNetwork {
 
     private static void handleHudNotification(HudNotificationPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> runClientPayloadHandler("hudNotification", HudNotificationPayload.class, payload));
+    }
+
+    private static void handleGuildDeskAction(GuildDeskActionPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player)
+            context.enqueueWork(() -> GUILD_MANAGER.action(player, payload.desk(), payload.action()));
+    }
+
+    private static void handleOpenGuildDesk(OpenGuildDeskPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> runClientPayloadHandler("openGuildDesk", OpenGuildDeskPayload.class, payload));
     }
 
     private static void runClientPayloadHandler(String methodName, Class<?> payloadType, Object payload) {
