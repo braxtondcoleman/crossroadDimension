@@ -7,8 +7,13 @@ import com.geckolib.util.GeckoLibUtil;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
+import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
@@ -24,7 +29,12 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** A dedicated, persistent Guild staff entity with no villager profession, trade, breed, or village brain. */
@@ -85,6 +95,7 @@ public final class QuartermasterEntity extends PathfinderMob implements GeoEntit
     private static final class SleepAtOutpostGoal extends Goal {
         private final QuartermasterEntity mob;
         private BlockPos bed;
+        private Path pathToBed;
         private SleepAtOutpostGoal(QuartermasterEntity mob) {
             this.mob = mob;
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
@@ -93,11 +104,13 @@ public final class QuartermasterEntity extends PathfinderMob implements GeoEntit
             if (!mob.hasHome() || !mob.level().isDarkOutside()) return false;
             if (mob.isSleeping()) return true;
             bed = findBed();
-            return bed != null;
+            if (bed == null) return false;
+            pathToBed = findPathBesideBed();
+            return pathToBed != null;
         }
         @Override public boolean canContinueToUse() { return mob.level().isDarkOutside() && (mob.isSleeping() || (bed != null && !mob.getNavigation().isDone())); }
         @Override public void start() {
-            if (!mob.isSleeping()) mob.getNavigation().moveTo(bed.getX() + 0.5, bed.getY(), bed.getZ() + 0.5, 0.65);
+            if (!mob.isSleeping()) mob.getNavigation().moveTo(pathToBed, 0.65);
         }
         @Override public void tick() {
             if (!mob.isSleeping() && bed != null && mob.blockPosition().closerThan(bed, 1.5)) {
@@ -108,6 +121,33 @@ public final class QuartermasterEntity extends PathfinderMob implements GeoEntit
         @Override public void stop() {
             if (!mob.level().isDarkOutside() && mob.isSleeping()) mob.stopSleeping();
             bed = null;
+            pathToBed = null;
+        }
+        private @Nullable Path findPathBesideBed() {
+            BlockPos otherHalf = bed.relative(BedBlock.getConnectedDirection(mob.level().getBlockState(bed)));
+            Set<BlockPos> uniqueCandidates = new HashSet<>();
+            for (BlockPos bedHalf : List.of(bed, otherHalf)) {
+                Direction.Plane.HORIZONTAL.forEach(direction -> uniqueCandidates.add(bedHalf.relative(direction)));
+            }
+
+            List<BlockPos> candidates = uniqueCandidates.stream()
+                    .filter(this::canStandAt)
+                    .sorted(Comparator.comparingDouble(pos -> Vec3.atBottomCenterOf(pos).distanceToSqr(mob.position())))
+                    .toList();
+            for (BlockPos candidate : candidates) {
+                Path path = mob.getNavigation().createPath(candidate, 0);
+                if (path != null && path.canReach() && path.getEndNode() != null
+                        && path.getEndNode().asBlockPos().equals(candidate)) return path;
+            }
+            return null;
+        }
+        private boolean canStandAt(BlockPos candidate) {
+            if (!mob.getNavigation().isStableDestination(candidate)) return false;
+            BlockPos floor = candidate.below();
+            if (!mob.level().getBlockState(floor).isFaceSturdy(mob.level(), floor, Direction.UP)) return false;
+            if (WalkNodeEvaluator.getPathTypeStatic(mob, candidate) != PathType.WALKABLE) return false;
+            Vec3 offset = Vec3.atBottomCenterOf(candidate).subtract(mob.position());
+            return mob.level().noCollision(mob, mob.getBoundingBox().move(offset));
         }
         private @Nullable BlockPos findBed() {
             BlockPos home = mob.getHomePosition();
