@@ -15,6 +15,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 public final class GuildManager {
     public static final int TRIAL_PROGRESS = 100;
+    public static final int JOURNEYMAN_PROGRESS = 250;
+    public static final int EXPERT_PROGRESS = 500;
+    public static final int MASTER_PROGRESS = 1000;
     private static final Random RANDOM = new Random();
 
     public void open(ServerPlayer player, BlockPos desk) {
@@ -117,6 +120,144 @@ public final class GuildManager {
     }
 
     public boolean unlocked(ServerPlayer player, String technique) { return data(player).unlockedTechniques().contains(technique); }
+    public int progress(ServerPlayer player, GuildDiscipline discipline) { return data(player).progress(discipline); }
+    public boolean canUseTechnique(ServerPlayer player, String technique, GuildDiscipline discipline, int requiredProgress) {
+        GuildPlayerData current = data(player);
+        if (current.progress(discipline) < requiredProgress) return false;
+        if (current.unlockedTechniques().contains("locked:" + technique)) return false;
+        if ("forests_grace".equals(technique) && current.unlockedTechniques().contains("locked:reforestation")) return false;
+        if (current.unlockedTechniques().contains(technique)) return true;
+        if ("forests_grace".equals(technique)) return current.unlockedTechniques().contains("reforestation");
+        if ("tree_feller".equals(technique)) return current.unlockedTechniques().contains("tree_capacitor");
+        if ("vein_miner_i".equals(technique)) return current.unlockedTechniques().contains("vein_miner")
+                || current.unlockedTechniques().contains("vein_miner_1");
+        if ("vein_miner_ii".equals(technique)) return current.unlockedTechniques().contains("vein_miner_2");
+        // Existing progression saves stored one discipline unlock and derived later techniques from rank.
+        return current.unlockedTechniques().contains(discipline == GuildDiscipline.MINING ? "vein_miner" : "tree_capacitor");
+    }
+    public GuildPlayerData playerData(ServerPlayer player) { return data(player); }
+
+    public void resetAll(ServerPlayer player) {
+        save(player, GuildPlayerData.empty(player.getUUID()));
+    }
+
+    public void reset(ServerPlayer player, GuildDiscipline discipline) {
+        GuildPlayerData current = data(player);
+        List<String> unlocks = current.unlockedTechniques().stream()
+                .filter(id -> !belongsToDiscipline(id, discipline)).toList();
+        List<String> outposts = current.completedOutposts().stream()
+                .filter(entry -> !entry.endsWith("=" + discipline.dataId())).toList();
+        Optional<ActiveCommission> commission = current.activeCommission()
+                .filter(active -> active.discipline() != discipline);
+        save(player, new GuildPlayerData(current.playerId(), outposts, unlocks,
+                discipline == GuildDiscipline.MINING ? 0 : current.miningProgress(),
+                discipline == GuildDiscipline.FORESTRY ? 0 : current.forestryProgress(), commission));
+    }
+
+    public void setRank(ServerPlayer player, GuildDiscipline discipline, int progress) {
+        GuildPlayerData current = data(player);
+        List<String> unlocks = new ArrayList<>(current.unlockedTechniques());
+        String legacyUnlock = technique(discipline);
+        if (progress >= TRIAL_PROGRESS) {
+            if (!unlocks.contains(legacyUnlock)) unlocks.add(legacyUnlock);
+        } else {
+            unlocks.removeIf(id -> belongsToDiscipline(id, discipline));
+        }
+        save(player, new GuildPlayerData(current.playerId(), current.completedOutposts(), List.copyOf(unlocks),
+                discipline == GuildDiscipline.MINING ? progress : current.miningProgress(),
+                discipline == GuildDiscipline.FORESTRY ? progress : current.forestryProgress(), current.activeCommission()));
+    }
+
+    public boolean unlockTechnique(ServerPlayer player, String technique) {
+        GuildPlayerData current = data(player);
+        List<String> unlocks = new ArrayList<>(current.unlockedTechniques());
+        boolean changed = unlocks.remove("locked:" + technique);
+        if ("forests_grace".equals(technique)) changed |= unlocks.remove("locked:reforestation");
+        if (!unlocks.contains(technique)) { unlocks.add(technique); changed = true; }
+        if (!changed) return false;
+        save(player, new GuildPlayerData(current.playerId(), current.completedOutposts(), List.copyOf(unlocks),
+                current.miningProgress(), current.forestryProgress(), current.activeCommission()));
+        return true;
+    }
+
+    public boolean unlockTechniqueForAdmin(ServerPlayer player, String technique) {
+        boolean changed = unlockTechnique(player, technique);
+        GuildDiscipline discipline = loggingTechnique(technique) ? GuildDiscipline.FORESTRY : GuildDiscipline.MINING;
+        int required = switch (technique) {
+            case "tree_feller", "vein_miner_i" -> TRIAL_PROGRESS;
+            case "woodsman", "tunneller" -> JOURNEYMAN_PROGRESS;
+            case "canopy", "vein_miner_ii" -> EXPERT_PROGRESS;
+            case "forests_grace", "rift_breaker" -> MASTER_PROGRESS;
+            default -> 0;
+        };
+        if (progress(player, discipline) < required) {
+            setRank(player, discipline, required);
+            changed = true;
+        }
+        return changed;
+    }
+
+    private static boolean loggingTechnique(String technique) {
+        return "tree_feller".equals(technique) || "woodsman".equals(technique)
+                || "canopy".equals(technique) || "forests_grace".equals(technique);
+    }
+
+    public boolean lockTechnique(ServerPlayer player, String technique) {
+        GuildPlayerData current = data(player);
+        List<String> unlocks = new ArrayList<>(current.unlockedTechniques());
+        boolean changed = unlocks.remove(technique);
+        String marker = "locked:" + technique;
+        if (!unlocks.contains(marker)) { unlocks.add(marker); changed = true; }
+        save(player, new GuildPlayerData(current.playerId(), current.completedOutposts(), List.copyOf(unlocks),
+                current.miningProgress(), current.forestryProgress(), current.activeCommission()));
+        return true;
+    }
+
+    public boolean completeCommission(ServerPlayer player) {
+        GuildPlayerData current = data(player);
+        if (current.activeCommission().isEmpty()) return false;
+        ActiveCommission active = current.activeCommission().get();
+        replaceCommission(player, current, active.advance(active.required()));
+        return true;
+    }
+
+    public boolean abandonCommission(ServerPlayer player) {
+        if (data(player).activeCommission().isEmpty()) return false;
+        abandon(player);
+        return true;
+    }
+
+    public GuildDiscipline promote(ServerPlayer player) {
+        GuildPlayerData current = data(player);
+        GuildDiscipline discipline = current.activeCommission().map(ActiveCommission::discipline)
+                .orElse(current.miningProgress() <= current.forestryProgress() ? GuildDiscipline.MINING : GuildDiscipline.FORESTRY);
+        int progress = current.progress(discipline);
+        int next = progress < TRIAL_PROGRESS ? TRIAL_PROGRESS : progress < JOURNEYMAN_PROGRESS ? JOURNEYMAN_PROGRESS
+                : progress < EXPERT_PROGRESS ? EXPERT_PROGRESS : MASTER_PROGRESS;
+        setRank(player, discipline, next);
+        return discipline;
+    }
+
+    public void grantAll(ServerPlayer player) {
+        GuildPlayerData current = data(player);
+        Set<String> unlocks = new LinkedHashSet<>(current.unlockedTechniques());
+        unlocks.removeIf(id -> id.startsWith("locked:"));
+        unlocks.addAll(techniques(GuildDiscipline.FORESTRY));
+        unlocks.addAll(techniques(GuildDiscipline.MINING));
+        save(player, new GuildPlayerData(current.playerId(), current.completedOutposts(), List.copyOf(unlocks),
+                MASTER_PROGRESS, MASTER_PROGRESS, current.activeCommission()));
+    }
+
+    public static List<String> techniques(GuildDiscipline discipline) {
+        return discipline == GuildDiscipline.FORESTRY
+                ? List.of("tree_capacitor", "tree_feller", "woodsman", "canopy", "reforestation", "forests_grace")
+                : List.of("vein_miner", "vein_miner_1", "vein_miner_i", "tunneller", "vein_miner_2", "vein_miner_ii", "rift_breaker");
+    }
+
+    private static boolean belongsToDiscipline(String id, GuildDiscipline discipline) {
+        String plain = id.startsWith("locked:") ? id.substring("locked:".length()) : id;
+        return techniques(discipline).contains(plain);
+    }
     private void replaceCommission(ServerPlayer p, GuildPlayerData d, ActiveCommission a) {
         save(p, new GuildPlayerData(d.playerId(), d.completedOutposts(), d.unlockedTechniques(), d.miningProgress(), d.forestryProgress(), Optional.of(a)));
     }

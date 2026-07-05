@@ -42,7 +42,11 @@ public final class ContractDeskScreen extends Screen {
             return payload.activeAtThisOutpost() ? ContractDeskPage.QUEST : ContractDeskPage.ABANDON;
         }
         if (!payload.completedOutpost()) return ContractDeskPage.FIRST_VISIT;
-        if (payload.veinMiner() && payload.treeCapacitor()) return ContractDeskPage.CLOSE;
+        boolean mining = "mining".equals(payload.outpostDiscipline());
+        boolean promotionComplete = mining ? payload.veinMiner() : payload.treeCapacitor();
+        if (promotionComplete) return ContractDeskPage.CLOSE;
+        int progress = mining ? payload.miningProgress() : payload.forestryProgress();
+        if (progress >= 100) return ContractDeskPage.PROMOTION;
         return ContractDeskPage.COMMISSION;
     }
 
@@ -104,10 +108,9 @@ public final class ContractDeskScreen extends Screen {
 
     private Component pageTitle() {
         return switch (page) {
-            case FIRST_VISIT -> Component.literal(selectedDiscipline.isEmpty() ? "Choose Discipline" : disciplineName());
-            case COMMISSION -> Component.literal(disciplineName());
-            case QUEST, ABANDON -> Component.literal("Current Commission");
-            case REWARD -> Component.literal("Quest Complete");
+            case FIRST_VISIT -> Component.literal(selectedDiscipline.isEmpty() ? "Choose a Discipline" : disciplineName());
+            case COMMISSION, QUEST, ABANDON -> Component.literal(objectiveName());
+            case REWARD -> Component.literal("Commission Complete");
             case PROMOTION -> Component.literal("Promotion");
             case DAY_OFF -> Component.literal("Day Off");
             case CLOSE -> Component.literal("Training Complete");
@@ -117,30 +120,26 @@ public final class ContractDeskScreen extends Screen {
     private Component description() {
         return switch (page) {
             case FIRST_VISIT -> Component.literal(selectedDiscipline.isEmpty()
-                    ? "Choose the discipline this Outpost will teach you. This choice is permanent."
-                    : isMining() ? "Train with the Mining Guild and work toward the Vein Miner technique."
-                    : "Train with the Forestry Guild and work toward the Tree Capacitor technique.");
-            case COMMISSION -> Component.literal("New " + disciplineName() + " work is available. Complete it to earn emeralds and Guild XP.");
+                    ? "Choose what this Outpost will teach."
+                    : isMining() ? "Learn techniques for mining ore."
+                    : "Learn techniques for harvesting trees.");
+            case COMMISSION -> commissionDetails();
             case QUEST -> questDescription();
             case ABANDON -> Component.literal("This commission belongs to another Outpost. Abandon it without losing Guild XP or learned techniques?");
-            case REWARD -> payload.trial()
-                    ? Component.literal("Trial complete. Collect your permanent technique unlock.")
-                    : Component.literal("Reward: 3-8 Emeralds\nGuild XP: +" + payload.commissionGuildProgress());
-            case PROMOTION -> Component.literal("Your Guild rank has increased. New training is now available.");
-            case CLOSE -> Component.literal("You have learned everything available from this Quartermaster. Seek another Guild Outpost.");
-            case DAY_OFF -> Component.literal("No work is available today. Return on the next Minecraft day.");
+            case REWARD -> rewardDetails();
+            case PROMOTION -> Component.literal("Next Guild Rank: Apprentice\nReward: " + promotionReward());
+            case CLOSE -> Component.literal("This Outpost has nothing more to teach.");
+            case DAY_OFF -> Component.literal("Come back tomorrow.");
         };
     }
 
     private Component buttonLabel() {
         return Component.literal(switch (page) {
-            case FIRST_VISIT -> "Accept";
-            case COMMISSION -> "Accept Commission";
-            case QUEST, DAY_OFF -> "Close";
-            case ABANDON -> "Abandon Commission";
-            case REWARD -> "Collect Reward";
-            case PROMOTION -> "Continue";
-            case CLOSE -> "OK";
+            case FIRST_VISIT -> "BEGIN TRAINING";
+            case COMMISSION, PROMOTION -> "ACCEPT";
+            case QUEST, DAY_OFF, CLOSE -> "DONE";
+            case ABANDON -> "ABANDON COMMISSION";
+            case REWARD -> "COLLECT";
         });
     }
 
@@ -157,11 +156,11 @@ public final class ContractDeskScreen extends Screen {
         double localY = event.y() - top;
         if (page == ContractDeskPage.FIRST_VISIT) {
             if (inside(localX, localY, LOGGING_X, LOGGING_Y, PROFESSION_SIZE, PROFESSION_SIZE)) {
-                selectedDiscipline = "mining";
+                selectedDiscipline = "logging";
                 return true;
             }
             if (inside(localX, localY, MINING_X, MINING_Y, PROFESSION_SIZE, PROFESSION_SIZE)) {
-                selectedDiscipline = "logging";
+                selectedDiscipline = "mining";
                 return true;
             }
         }
@@ -175,18 +174,10 @@ public final class ContractDeskScreen extends Screen {
     private void performAction() {
         switch (page) {
             case FIRST_VISIT -> send("choose_" + (isMining() ? "mining" : "forestry"));
-            case COMMISSION -> send("accept_" + (isMining() ? "mining" : "forestry"));
+            case COMMISSION, PROMOTION -> send("accept_" + (isMining() ? "mining" : "forestry"));
             case QUEST, DAY_OFF, CLOSE -> onClose();
             case ABANDON -> send("abandon");
             case REWARD -> send("collect");
-            case PROMOTION -> {
-                if (canLearnAnotherDiscipline()) {
-                    selectedDiscipline = "";
-                    page = ContractDeskPage.FIRST_VISIT;
-                } else {
-                    page = ContractDeskPage.CLOSE;
-                }
-            }
         }
     }
 
@@ -219,9 +210,6 @@ public final class ContractDeskScreen extends Screen {
         int index = Math.min(names.length - 1, (int)Math.floor(percent / 12.5));
         return names[index];
     }
-    private boolean canLearnAnotherDiscipline() {
-        return isMining() ? !payload.treeCapacitor() : !payload.veinMiner();
-    }
     private int questLevel() {
         if (payload.commissionRequired() <= 0) return 0;
         int percent = payload.commissionProgress() * 100 / payload.commissionRequired();
@@ -229,6 +217,7 @@ public final class ContractDeskScreen extends Screen {
     }
     private String objectiveName() {
         String id = payload.commissionId().replace('_', ' ');
+        if (id.isEmpty()) return disciplineName();
         if (id.startsWith("trial ")) return disciplineName() + " Trial";
         String[] words = id.split(" ");
         StringBuilder result = new StringBuilder();
@@ -246,8 +235,19 @@ public final class ContractDeskScreen extends Screen {
         } else {
             objective = objectiveName() + ".";
         }
-        return Component.literal(objective + "\nProgress: " + payload.commissionProgress() + " / " + payload.commissionRequired());
+        return Component.literal(objective + "\nProgress: " + payload.commissionProgress() + " / " + payload.commissionRequired()
+                + "\nGuild XP: +" + payload.commissionGuildProgress() + "\nReward: " + rewardTier());
     }
+    private Component commissionDetails() {
+        return Component.literal("Guild XP: +" + payload.commissionGuildProgress() + "\nReward: " + rewardTier());
+    }
+    private Component rewardDetails() {
+        if (payload.trial()) return Component.literal("Guild XP: +0\nReward: " + promotionReward());
+        return Component.literal("Guild XP: +" + payload.commissionGuildProgress()
+                + "\nReward: " + rewardTier() + "\nEmeralds: +3-8");
+    }
+    private String rewardTier() { return "Common"; }
+    private String promotionReward() { return isMining() ? "Vein Miner I" : "Tree Feller I"; }
     private static boolean inside(double x, double y, int left, int top, int width, int height) {
         return x >= left && x < left + width && y >= top && y < top + height;
     }

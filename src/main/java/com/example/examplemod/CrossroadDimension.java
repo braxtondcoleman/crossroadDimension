@@ -3,6 +3,7 @@ package com.example.examplemod;
 import org.slf4j.Logger;
 
 import com.example.examplemod.client.render.ClientRenderRegistration;
+import com.example.examplemod.command.CrossroadsCommands;
 import com.example.examplemod.network.TravelNetwork;
 import com.example.examplemod.item.WispJarData;
 import com.example.examplemod.item.WispJarItem;
@@ -143,6 +144,7 @@ public class CrossroadDimension {
                 NeoForge.EVENT_BUS.register(this);
                 NeoForge.EVENT_BUS.register(new GuildEvents());
                 NeoForge.EVENT_BUS.register(new GuildOutpostGenerator());
+                NeoForge.EVENT_BUS.register(new CrossroadsCommands());
 
                 // Register the item to a creative tab
                 modEventBus.addListener(this::addCreative);

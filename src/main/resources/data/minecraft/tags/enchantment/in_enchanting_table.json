@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "crossroaddimension:tree_feller",
+    "crossroaddimension:woodsman",
+    "crossroaddimension:canopy",
+    "crossroaddimension:forests_grace",
+    "crossroaddimension:vein_miner_i",
+    "crossroaddimension:tunneller",
+    "crossroaddimension:vein_miner_ii",
+    "crossroaddimension:rift_breaker"
+  ]
+}

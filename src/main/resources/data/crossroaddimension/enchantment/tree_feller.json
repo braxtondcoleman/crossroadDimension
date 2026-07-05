@@ -1,0 +1,8 @@
+{
+  "description": { "translate": "enchantment.crossroaddimension.tree_feller" },
+  "supported_items": "#minecraft:axes", "weight": 2, "max_level": 1,
+  "min_cost": { "base": 12, "per_level_above_first": 0 },
+  "max_cost": { "base": 35, "per_level_above_first": 0 },
+  "anvil_cost": 4, "slots": ["mainhand"],
+  "exclusive_set": "#crossroaddimension:tree_feller_woodsman_exclusive", "effects": {}
+}

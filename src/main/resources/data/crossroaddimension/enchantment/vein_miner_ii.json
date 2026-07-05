@@ -1,0 +1,8 @@
+{
+  "description": { "translate": "enchantment.crossroaddimension.vein_miner_ii" },
+  "supported_items": "#minecraft:pickaxes", "weight": 1, "max_level": 1,
+  "min_cost": { "base": 24, "per_level_above_first": 0 },
+  "max_cost": { "base": 50, "per_level_above_first": 0 },
+  "anvil_cost": 6, "slots": ["mainhand"],
+  "exclusive_set": "#crossroaddimension:vein_miner_tiers_exclusive", "effects": {}
+}
