@@ -156,11 +156,11 @@ public final class ContractDeskScreen extends Screen {
         double localY = event.y() - top;
         if (page == ContractDeskPage.FIRST_VISIT) {
             if (inside(localX, localY, LOGGING_X, LOGGING_Y, PROFESSION_SIZE, PROFESSION_SIZE)) {
-                selectedDiscipline = "logging";
+                selectedDiscipline = "mining";
                 return true;
             }
             if (inside(localX, localY, MINING_X, MINING_Y, PROFESSION_SIZE, PROFESSION_SIZE)) {
-                selectedDiscipline = "mining";
+                selectedDiscipline = "logging";
                 return true;
             }
         }
