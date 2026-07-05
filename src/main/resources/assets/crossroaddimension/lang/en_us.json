@@ -37,6 +37,8 @@
   "enchantment.crossroaddimension.vein_miner_ii": "Vein Miner II",
   "enchantment.crossroaddimension.rift_breaker": "Rift Breaker",
   "entity.crossroaddimension.quartermaster": "Quartermaster",
+  "entity.crossroaddimension.cannon": "Cannon",
+  "item.crossroaddimension.cannon": "Cannon",
   "guild.crossroaddimension.unstaffed": "The Guild office is not staffed.",
   "guild.crossroaddimension.sleeping": "The Quartermaster is sleeping. Check back in the morning."
 }

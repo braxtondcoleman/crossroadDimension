@@ -13,6 +13,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import com.example.examplemod.cannon.CannonEntity;
 
 public class TravelNetwork {
     private static final String NETWORK_VERSION = "1";
@@ -24,11 +25,25 @@ public class TravelNetwork {
         event.registrar(NETWORK_VERSION)
                 .playToServer(TravelConfirmPayload.TYPE, TravelConfirmPayload.STREAM_CODEC, TravelNetwork::handleTravelConfirmed)
                 .playToServer(CrystalMenuActionPayload.TYPE, CrystalMenuActionPayload.STREAM_CODEC, TravelNetwork::handleCrystalMenuAction)
+                .playToServer(CannonFirePayload.TYPE, CannonFirePayload.STREAM_CODEC, TravelNetwork::handleCannonFire)
+                .playToServer(CannonUnloadPayload.TYPE, CannonUnloadPayload.STREAM_CODEC, TravelNetwork::handleCannonUnload)
                 .playToClient(OpenCrystalMenuPayload.TYPE, OpenCrystalMenuPayload.STREAM_CODEC, TravelNetwork::handleOpenCrystalMenu)
                 .playToClient(HudNotificationPayload.TYPE, HudNotificationPayload.STREAM_CODEC, TravelNetwork::handleHudNotification);
         event.registrar(NETWORK_VERSION)
                 .playToServer(GuildDeskActionPayload.TYPE, GuildDeskActionPayload.STREAM_CODEC, TravelNetwork::handleGuildDeskAction)
                 .playToClient(OpenGuildDeskPayload.TYPE, OpenGuildDeskPayload.STREAM_CODEC, TravelNetwork::handleOpenGuildDesk);
+    }
+
+    private static void handleCannonFire(CannonFirePayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player) context.enqueueWork(() -> {
+            if (player.getVehicle() instanceof CannonEntity cannon && cannon.getLoadedPassenger() == player) cannon.fire();
+        });
+    }
+
+    private static void handleCannonUnload(CannonUnloadPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player) context.enqueueWork(() -> {
+            if (player.getVehicle() instanceof CannonEntity cannon) cannon.unload(player);
+        });
     }
 
     private static void handleTravelConfirmed(TravelConfirmPayload payload, IPayloadContext context) {

@@ -12,6 +12,8 @@ import com.example.examplemod.guild.GuildDefinitions;
 import com.example.examplemod.guild.GuildEvents;
 import com.example.examplemod.guild.QuartermasterEntity;
 import com.example.examplemod.guild.GuildOutpostGenerator;
+import com.example.examplemod.cannon.CannonEntity;
+import com.example.examplemod.cannon.CannonItem;
 import com.example.examplemod.portal.CrossroadCrystalBlockEntity;
 import com.example.examplemod.portal.CrossroadsCrystalBlock;
 import com.example.examplemod.portal.RealmCrystalManager;
@@ -88,6 +90,12 @@ public class CrossroadDimension {
                 Identifier.fromNamespaceAndPath(MODID, "quartermaster"));
         public static final DeferredHolder<EntityType<?>, EntityType<QuartermasterEntity>> QUARTERMASTER = ENTITY_TYPES.register("quartermaster",
                 () -> EntityType.Builder.of(QuartermasterEntity::new, MobCategory.MISC).sized(0.6F, 1.95F).clientTrackingRange(10).build(QUARTERMASTER_KEY));
+        public static final ResourceKey<EntityType<?>> CANNON_KEY = ResourceKey.create(Registries.ENTITY_TYPE,
+                Identifier.fromNamespaceAndPath(MODID, "cannon"));
+        public static final DeferredHolder<EntityType<?>, EntityType<CannonEntity>> CANNON = ENTITY_TYPES.register("cannon",
+                () -> EntityType.Builder.of(CannonEntity::new, MobCategory.MISC).sized(2.0F, 1.5F).clientTrackingRange(10).build(CANNON_KEY));
+        public static final DeferredItem<CannonItem> CANNON_ITEM = ITEMS.registerItem("cannon",
+                properties -> new CannonItem(CANNON.get(), properties.stacksTo(1)));
         public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CrossroadCrystalBlockEntity>> CROSSROADS_CRYSTAL_BLOCK_ENTITY =
                 BLOCK_ENTITY_TYPES.register("crossroads_gate", () -> new BlockEntityType<>(CrossroadCrystalBlockEntity::new, CROSSROADS_CRYSTAL.get()));
 
@@ -119,6 +127,7 @@ public class CrossroadDimension {
                 .displayItems((parameters, output) -> {
                         output.accept(EXAMPLE_ITEM.get()); // Add the example item to the tab. For your own tabs, this method is preferred over the event
                         output.accept(WISP_JAR.get());
+                        output.accept(CANNON_ITEM.get());
                 }).build());
 
         // The constructor for the mod class is the first code that is run when your mod is loaded.
