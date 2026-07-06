@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "minecraft:anvil",
+    "I": "minecraft:iron_ingot",
+    "P": "#minecraft:planks",
+    "S": "minecraft:stick",
+    "T": "minecraft:tnt"
+  },
+  "pattern": [
+    "IAI",
+    "PTP",
+    "PSP"
+  ],
+  "result": {
+    "id": "crossroaddimension:cannon"
+  }
+}

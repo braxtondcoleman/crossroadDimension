@@ -24,6 +24,9 @@ sourceSets.main.resources {
     // Exclude common development only resources from finalized outputs
     exclude("**/*.bbmodel") // BlockBench project files
     exclude("src/generated/**/.cache") // datagen cache files
+    // Geo files are copied into GeckoLib's runtime model path by processResources below.
+    // Do not also package the authoring-path copy, which makes GeckoLib parse locators twice.
+    exclude("assets/${mod_id}/geo/*.geo.json")
 }
 
 tasks.named('processResources', ProcessResources).configure {

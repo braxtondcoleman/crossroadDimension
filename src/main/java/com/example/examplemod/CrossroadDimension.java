@@ -48,6 +48,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -93,7 +94,7 @@ public class CrossroadDimension {
         public static final ResourceKey<EntityType<?>> CANNON_KEY = ResourceKey.create(Registries.ENTITY_TYPE,
                 Identifier.fromNamespaceAndPath(MODID, "cannon"));
         public static final DeferredHolder<EntityType<?>, EntityType<CannonEntity>> CANNON = ENTITY_TYPES.register("cannon",
-                () -> EntityType.Builder.of(CannonEntity::new, MobCategory.MISC).sized(2.0F, 1.5F).clientTrackingRange(10).build(CANNON_KEY));
+                () -> EntityType.Builder.of(CannonEntity::new, MobCategory.MISC).sized(1.25F, 1F).clientTrackingRange(10).build(CANNON_KEY));
         public static final DeferredItem<CannonItem> CANNON_ITEM = ITEMS.registerItem("cannon",
                 properties -> new CannonItem(CANNON.get(), properties.stacksTo(1)));
         public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CrossroadCrystalBlockEntity>> CROSSROADS_CRYSTAL_BLOCK_ENTITY =
@@ -188,6 +189,13 @@ public class CrossroadDimension {
                 new PocketRealmManager().initialize(event.getServer());
                 new RealmCrystalManager().initialize(event.getServer());
                 GuildDefinitions.load();
+        }
+
+        @SubscribeEvent
+        public void onEntityMount(EntityMountEvent event) {
+                if (!event.getLevel().isClientSide() && event.isDismounting()
+                        && event.getEntityBeingMounted() instanceof CannonEntity cannon
+                        && !cannon.canPassengerDismount()) event.setCanceled(true);
         }
 
         private static DeferredHolder<SoundEvent, SoundEvent> registerSound(String name) {

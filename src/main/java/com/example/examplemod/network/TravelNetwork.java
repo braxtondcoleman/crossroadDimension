@@ -26,7 +26,6 @@ public class TravelNetwork {
                 .playToServer(TravelConfirmPayload.TYPE, TravelConfirmPayload.STREAM_CODEC, TravelNetwork::handleTravelConfirmed)
                 .playToServer(CrystalMenuActionPayload.TYPE, CrystalMenuActionPayload.STREAM_CODEC, TravelNetwork::handleCrystalMenuAction)
                 .playToServer(CannonFirePayload.TYPE, CannonFirePayload.STREAM_CODEC, TravelNetwork::handleCannonFire)
-                .playToServer(CannonUnloadPayload.TYPE, CannonUnloadPayload.STREAM_CODEC, TravelNetwork::handleCannonUnload)
                 .playToClient(OpenCrystalMenuPayload.TYPE, OpenCrystalMenuPayload.STREAM_CODEC, TravelNetwork::handleOpenCrystalMenu)
                 .playToClient(HudNotificationPayload.TYPE, HudNotificationPayload.STREAM_CODEC, TravelNetwork::handleHudNotification);
         event.registrar(NETWORK_VERSION)
@@ -36,13 +35,7 @@ public class TravelNetwork {
 
     private static void handleCannonFire(CannonFirePayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player) context.enqueueWork(() -> {
-            if (player.getVehicle() instanceof CannonEntity cannon && cannon.getLoadedPassenger() == player) cannon.fire();
-        });
-    }
-
-    private static void handleCannonUnload(CannonUnloadPayload payload, IPayloadContext context) {
-        if (context.player() instanceof ServerPlayer player) context.enqueueWork(() -> {
-            if (player.getVehicle() instanceof CannonEntity cannon) cannon.unload(player);
+            if (player.getVehicle() instanceof CannonEntity cannon && cannon.getLoadedPassenger() == player) cannon.fire(player);
         });
     }
 
