@@ -26,17 +26,17 @@ sourceSets.main.resources {
     exclude("src/generated/**/.cache") // datagen cache files
     // Geo files are copied into GeckoLib's runtime model path by processResources below.
     // Do not also package the authoring-path copy, which makes GeckoLib parse locators twice.
-    exclude("assets/${mod_id}/geo/*.geo.json")
+    exclude("assets/${mod_id}/geo/**/*.geo.json")
 }
 
 tasks.named('processResources', ProcessResources).configure {
     from("src/main/resources/assets/${mod_id}/geo") {
-        include("*.geo.json")
+        include("**/*.geo.json")
         exclude("quarter_master.geo.json")
         into("assets/${mod_id}/geckolib/models")
     }
     from("src/main/resources/assets/${mod_id}/animations") {
-        include("*.animation.json")
+        include("**/*.animation.json")
         exclude("quarter_master.animation.json")
         into("assets/${mod_id}/geckolib/animations")
     }

@@ -1,0 +1,14 @@
+{
+  "elements": [
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "crossroaddimension:tanuki_village/house_1",
+        "processors": "crossroaddimension:tanuki_village",
+        "projection": "rigid"
+      },
+      "weight": 1
+    }
+  ],
+  "fallback": "crossroaddimension:tanuki_village/terminators"
+}

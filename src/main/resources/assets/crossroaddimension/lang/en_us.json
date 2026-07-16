@@ -37,8 +37,11 @@
   "enchantment.crossroaddimension.vein_miner_ii": "Vein Miner II",
   "enchantment.crossroaddimension.rift_breaker": "Rift Breaker",
   "entity.crossroaddimension.quartermaster": "Quartermaster",
+  "entity.crossroaddimension.tanuki": "Tanuki",
   "entity.crossroaddimension.cannon": "Cannon",
   "item.crossroaddimension.cannon": "Cannon",
+  "item.crossroaddimension.tanuki_spawn_egg": "Tanuki Spawn Egg",
+  "item.crossroaddimension.villager_tanuki_spawn_egg": "Villager Tanuki Spawn Egg",
   "guild.crossroaddimension.unstaffed": "The Guild office is not staffed.",
   "guild.crossroaddimension.sleeping": "The Quartermaster is sleeping. Check back in the morning."
 }

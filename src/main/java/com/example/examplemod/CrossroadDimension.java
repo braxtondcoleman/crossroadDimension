@@ -2,7 +2,6 @@ package com.example.examplemod;
 
 import org.slf4j.Logger;
 
-import com.example.examplemod.client.render.ClientRenderRegistration;
 import com.example.examplemod.command.CrossroadsCommands;
 import com.example.examplemod.network.TravelNetwork;
 import com.example.examplemod.item.WispJarData;
@@ -14,14 +13,19 @@ import com.example.examplemod.guild.QuartermasterEntity;
 import com.example.examplemod.guild.GuildOutpostGenerator;
 import com.example.examplemod.cannon.CannonEntity;
 import com.example.examplemod.cannon.CannonItem;
+import com.example.examplemod.harvester.HarvesterPhantomEntity;
+import com.example.examplemod.harvester.HarvesterPhantomEvents;
 import com.example.examplemod.portal.CrossroadCrystalBlockEntity;
 import com.example.examplemod.portal.CrossroadsCrystalBlock;
 import com.example.examplemod.portal.RealmCrystalManager;
 import com.example.examplemod.realm.PocketRealmManager;
+import com.example.examplemod.tanuki.TanukiEntity;
 import com.mojang.logging.LogUtils;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -32,16 +36,17 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.material.MapColor;
-import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.ModContainer;
@@ -95,6 +100,36 @@ public class CrossroadDimension {
                 Identifier.fromNamespaceAndPath(MODID, "cannon"));
         public static final DeferredHolder<EntityType<?>, EntityType<CannonEntity>> CANNON = ENTITY_TYPES.register("cannon",
                 () -> EntityType.Builder.of(CannonEntity::new, MobCategory.MISC).sized(1.25F, 1F).clientTrackingRange(10).build(CANNON_KEY));
+        public static final ResourceKey<EntityType<?>> HARVESTER_PHANTOM_KEY = ResourceKey.create(Registries.ENTITY_TYPE,
+                Identifier.fromNamespaceAndPath(MODID, "harvester_phantom"));
+        public static final DeferredHolder<EntityType<?>, EntityType<HarvesterPhantomEntity>> HARVESTER_PHANTOM = ENTITY_TYPES.register(
+                "harvester_phantom",
+                () -> EntityType.Builder.of(HarvesterPhantomEntity::new, MobCategory.MONSTER)
+                        .sized(0.9F, 0.5F)
+                        .eyeHeight(0.175F)
+                        .passengerAttachments(0.3375F)
+                        .ridingOffset(-0.125F)
+                        .clientTrackingRange(8)
+                        .notInPeaceful()
+                        .build(HARVESTER_PHANTOM_KEY));
+        public static final ResourceKey<EntityType<?>> TANUKI_KEY = ResourceKey.create(Registries.ENTITY_TYPE,
+                Identifier.fromNamespaceAndPath(MODID, "tanuki"));
+        public static final DeferredHolder<EntityType<?>, EntityType<TanukiEntity>> TANUKI = ENTITY_TYPES.register(
+                "tanuki",
+                () -> EntityType.Builder.of(TanukiEntity::new, MobCategory.CREATURE)
+                        .sized(0.65F, 1.35F)
+                        .eyeHeight(0.95F)
+                        .clientTrackingRange(8)
+                        .build(TANUKI_KEY));
+        public static final DeferredItem<SpawnEggItem> TANUKI_SPAWN_EGG = ITEMS.registerItem(
+                "tanuki_spawn_egg",
+                SpawnEggItem::new,
+                properties -> properties.spawnEgg(TANUKI.get()));
+        public static final DeferredItem<SpawnEggItem> VILLAGER_TANUKI_SPAWN_EGG = ITEMS.registerItem(
+                "villager_tanuki_spawn_egg",
+                SpawnEggItem::new,
+                properties -> properties.spawnEgg(TANUKI.get())
+                        .component(DataComponents.ENTITY_DATA, TypedEntityData.of(TANUKI.get(), tanukiFormTag("VILLAGER", true))));
         public static final DeferredItem<CannonItem> CANNON_ITEM = ITEMS.registerItem("cannon",
                 properties -> new CannonItem(CANNON.get(), properties.stacksTo(1)));
         public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CrossroadCrystalBlockEntity>> CROSSROADS_CRYSTAL_BLOCK_ENTITY =
@@ -119,6 +154,7 @@ public class CrossroadDimension {
         public static final DeferredHolder<SoundEvent, SoundEvent> CRYSTAL_REFORM = registerSound("crystal_reform");
         public static final DeferredHolder<SoundEvent, SoundEvent> CRYSTAL_SLAM = registerSound("crystal_slam");
         public static final DeferredHolder<SoundEvent, SoundEvent> WISP_ATTUNEMENT = registerSound("wisp_attunement");
+        public static final DeferredHolder<SoundEvent, SoundEvent> TANUKI_POOF = registerSound("entity.tanuki.poof");
 
           // Creates a creative tab with the id "CrossroadDimension:example_tab" for the example item, that is placed after the combat tab
         public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB = CREATIVE_MODE_TABS.register("example_tab", () -> CreativeModeTab.builder()
@@ -129,6 +165,8 @@ public class CrossroadDimension {
                         output.accept(EXAMPLE_ITEM.get()); // Add the example item to the tab. For your own tabs, this method is preferred over the event
                         output.accept(WISP_JAR.get());
                         output.accept(CANNON_ITEM.get());
+                        output.accept(TANUKI_SPAWN_EGG.get());
+                        output.accept(VILLAGER_TANUKI_SPAWN_EGG.get());
                 }).build());
 
         // The constructor for the mod class is the first code that is run when your mod is loaded.
@@ -155,6 +193,7 @@ public class CrossroadDimension {
                 NeoForge.EVENT_BUS.register(new GuildEvents());
                 NeoForge.EVENT_BUS.register(new GuildOutpostGenerator());
                 NeoForge.EVENT_BUS.register(new CrossroadsCommands());
+                NeoForge.EVENT_BUS.register(new HarvesterPhantomEvents());
 
                 // Register the item to a creative tab
                 modEventBus.addListener(this::addCreative);
@@ -163,15 +202,20 @@ public class CrossroadDimension {
                 // Register our mod's ModConfigSpec so that FML can create and load the config file for us
                 modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
 
-                if (FMLEnvironment.getDist() == Dist.CLIENT) {
-                modEventBus.addListener(ClientRenderRegistration::registerRenderers);
-                }
         }
 
         private void registerEntityAttributes(net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) {
                 event.put(QUARTERMASTER.get(), net.minecraft.world.entity.Mob.createMobAttributes()
                         .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 20.0)
                         .add(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, 0.5)
+                        .build());
+                event.put(HARVESTER_PHANTOM.get(), Monster.createMonsterAttributes()
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 30.0)
+                        .build());
+                event.put(TANUKI.get(), net.minecraft.world.entity.Mob.createMobAttributes()
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 12.0)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, 0.28)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE, 24.0)
                         .build());
         }
 
@@ -181,6 +225,10 @@ public class CrossroadDimension {
                 event.accept(EXAMPLE_BLOCK_ITEM);
                 event.accept(CROSSROADS_CRYSTAL_ITEM);
                 event.accept(CONTRACT_DESK_ITEM);
+                }
+                if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
+                event.accept(TANUKI_SPAWN_EGG);
+                event.accept(VILLAGER_TANUKI_SPAWN_EGG);
                 }
         }
 
@@ -201,5 +249,12 @@ public class CrossroadDimension {
         private static DeferredHolder<SoundEvent, SoundEvent> registerSound(String name) {
                 return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(
                         Identifier.fromNamespaceAndPath(MODID, name)));
+        }
+
+        private static CompoundTag tanukiFormTag(String form, boolean magical) {
+                CompoundTag tag = new CompoundTag();
+                tag.putString("TanukiForm", form);
+                tag.putBoolean("MagicalTanuki", magical);
+                return tag;
         }
 }

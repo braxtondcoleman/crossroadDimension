@@ -1,5 +1,6 @@
 package com.example.examplemod;
 
+import com.example.examplemod.client.render.ClientRenderRegistration;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
@@ -13,6 +14,7 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import com.example.examplemod.client.HudNotificationOverlay;
 import com.example.examplemod.client.KeybindHandler;
 import com.example.examplemod.client.PlacementMode;
@@ -52,6 +54,16 @@ public class CrossroadDimensionClient {
     @SubscribeEvent
     public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(CrossroadDimension.WISP_BREADCRUMB_PARTICLE.get(), WispBreadcrumbParticle.Provider::new);
+    }
+
+    @SubscribeEvent
+    public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        ClientRenderRegistration.registerLayerDefinitions(event);
+    }
+
+    @SubscribeEvent
+    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        ClientRenderRegistration.registerRenderers(event);
     }
 
     @SubscribeEvent

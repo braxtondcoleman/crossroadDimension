@@ -31,5 +31,13 @@
         "volume": 0.65
       }
     ]
+  },
+  "entity.tanuki.poof": {
+    "sounds": [
+      {
+        "name": "crossroaddimension:poof",
+        "volume": 0.9
+      }
+    ]
   }
 }
