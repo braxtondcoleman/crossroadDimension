@@ -30,7 +30,9 @@ public class TravelNetwork {
                 .playToClient(HudNotificationPayload.TYPE, HudNotificationPayload.STREAM_CODEC, TravelNetwork::handleHudNotification);
         event.registrar(NETWORK_VERSION)
                 .playToServer(GuildDeskActionPayload.TYPE, GuildDeskActionPayload.STREAM_CODEC, TravelNetwork::handleGuildDeskAction)
-                .playToClient(OpenGuildDeskPayload.TYPE, OpenGuildDeskPayload.STREAM_CODEC, TravelNetwork::handleOpenGuildDesk);
+                .playToClient(OpenGuildDeskPayload.TYPE, OpenGuildDeskPayload.STREAM_CODEC, TravelNetwork::handleOpenGuildDesk)
+                .playToClient(OpenHearthPayload.TYPE, OpenHearthPayload.STREAM_CODEC, (payload, context) ->
+                        context.enqueueWork(() -> runClientPayloadHandler("openHearth", OpenHearthPayload.class, payload)));
     }
 
     private static void handleCannonFire(CannonFirePayload payload, IPayloadContext context) {

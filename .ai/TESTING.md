@@ -27,6 +27,37 @@ Always remember: **Never claim something is verified just because it compiles.**
 
 ## 2. In-Game Testing Procedures
 
+### Camera-follow adjustment (current test)
+1. Open `/crossroads hearth`, enter Guild, and set a comfortable zoom using wheel or +/-.
+2. Navigate between visible nodes: zoom must stay unchanged and camera should stay still while the whole focused card fits inside the padded viewport. Navigate toward/off an edge: only the necessary smooth pan should occur.
+3. Open/close details without moving focus: no zoom/reframing. Try rapid focus changes and both zoomed-in and Fit Tree views.
+4. Verify Fit Tree and explicit zoom still work, and Guild entry/Overview return still have smooth branch transitions.
+
+compileJava/build passed; camera feel remains pending manual testing. Hierarchical navigation was already user-verified before this camera-only adjustment.
+
+### Hierarchical Hearth navigation (current breakpoint)
+1. Run `/crossroads hearth` with cheats/operator access. Confirm overview shows Hearth and Guild only. Without moving the mouse: press Down, then Enter. The camera should smoothly focus/zoom into the same Guild tree.
+2. Use arrows or WASD: Down follows progression, Up returns through parent nodes, Left/Right switches Logging/Mining at matching rows. Visit every technique, including locked nodes. The gold focus and camera should keep the current node readable and visible.
+3. Enter/Space opens the focused node's existing information in the side panel. PgUp/PgDn reads all details. No unlock or progression changes occur.
+4. Esc/Backspace: details -> Guild tree -> overview -> close. Home goes directly to overview. Reenter Guild and verify the whole tree remains navigable.
+5. F fits the current view; +/- zoom without the mouse. Then regress mouse dragging, pointer-centered wheel zoom, node clicks/tooltips, Fit tree/Overview/Back buttons, and another GUI scale/window size. Manual mouse movement should restore pointer tooltips.
+6. Confirm Guild data/gameplay is unchanged. Existing snapshot behavior remains: reopen Hearth after progression changes.
+
+Compile/build and a direct navigator harness passed; camera feel, input routing, and rendering remain pending manual verification. No gamepad library/API is included. Stop here.
+
+
+### Hearth Guild tree foundation (previous verified breakpoint)
+1. In a disposable test world with cheats, run `/crossroads guild info`, then `/crossroads hearth`. On a server, use matching mod builds and operator permission.
+2. Verify Hearth -> Guild -> Logging/Mining, four techniques per discipline, rank/XP labels, distinct LOCKED/UNLOCKED states, useful effect/requirement tooltips and selected-node details.
+3. Drag the graph, scroll to zoom at the pointer, click nodes, scroll the details panel, and use Fit tree. Try a resized window/another GUI scale; Escape/Close should return to gameplay.
+4. To exercise state in this disposable world, use existing commands `/crossroads guild rank logging apprentice` and `/crossroads guild rank mining expert`, then reopen Hearth. Check Logging Tree Feller and Mining Vein Miner I/Tunneller/Vein Miner II eligibility. Forest's Grace and Rift Breaker remain locked.
+5. Run `/crossroads guild lock vein_miner_i`, reopen, and verify its node locks while later eligible nodes stay unlocked: graph edges must not invent prerequisites. Reopen after each change; snapshots are intentionally not polled.
+6. Compare `/crossroads guild info` before/after clicking locked and unlocked nodes: Hearth must not change progression, commissions, or unlocks. On a server repeat with two players with different ranks to check each receives only their own state.
+7. Smoke-test existing contracts/promotions, technique enchanting/activation, and crystal realm entry/exit. They must behave as before.
+
+Build and packaging checks passed; these runtime checks remain pending. Do not advance to another branch or crystal integration after this test handoff.
+
+
 ### A. Tanuki Village Path Terrain Matching (Current Breakpoint)
 1. Use the rebuilt mod in a fresh test world or newly generated chunks; existing villages will not change.
 2. Run `/locate structure crossroaddimension:tanuki_village`. Visit several distinct naturally generated villages, traveling far enough between searches to find new results.

@@ -102,3 +102,17 @@ This document records the accepted and rejected architectural decisions for the 
 - **Rationale**:
   - `#minecraft:is_overworld` includes oceans and aquatic biomes. In ocean biomes, `WORLD_SURFACE_WG` evaluates sea-level water as a non-air surface (Y=63), causing jigsaw structures to float on the water surface.
   - Relying on native datapack biome tagging avoids expensive runtime chunk/world scans or custom structure placement code, maintaining zero tick overhead and standard vanilla worldgen performance.
+
+
+## 11. Hearth as a Read-Only Guild Projection
+- **Date**: 2026-09-20
+- **Status**: ACCEPTED for the first playable Hearth breakpoint.
+- **Decision**: Server evaluates existing Guild state once when the operator opens Hearth; one clientbound snapshot drives a client-owned positioned graph. Existing eligibility logic is reused, including legacy unlocks/locks. No second progression store or gameplay mutation path.
+- **Rationale**: Preserves existing Guild behavior and avoids polling. Explicit hierarchy edges support the tree presentation without imposing new technique prerequisites. Crystal integration and additional branches are deferred until this foundation is tested.
+
+
+## 12. Hearth Hierarchy and Shared Navigation Actions
+- **Date**: 2026-09-20
+- **Status**: ACCEPTED for the navigation breakpoint.
+- **Decision**: Keep overview, Guild focus, and detail state client-side, with spatial navigation independent of input devices. Screen actions adapt mouse/keyboard now and future controller bindings later. Camera easing runs only while rendering this screen; manual pan/zoom cancels camera travel.
+- **Rationale**: Builds on the verified graph and server snapshot without changing progression or adding a controller dependency. Back unwinds details, branch, and overview; direct Overview bypasses intermediate levels.

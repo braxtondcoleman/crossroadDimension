@@ -1,0 +1,71 @@
+package com.example.examplemod.client;
+
+import java.util.List;
+
+/** Device-independent, client-only hierarchy and spatial focus. No progression writes. */
+final class HearthNavigation {
+    enum View { OVERVIEW, GUILD }
+    private final List<HearthTree.Node> nodes;
+    private View view = View.OVERVIEW;
+    private HearthTree.Node focused;
+    private boolean detailsOpen;
+
+    HearthNavigation(List<HearthTree.Node> nodes) {
+        this.nodes = List.copyOf(nodes);
+        focused = find("hearth");
+    }
+
+    View view() { return view; }
+    HearthTree.Node focused() { return focused; }
+    boolean detailsOpen() { return detailsOpen; }
+    boolean visible(HearthTree.Node node) {
+        return view == View.OVERVIEW ? node.id().equals("hearth") || node.id().equals("guild") : !node.id().equals("hearth");
+    }
+
+    boolean focus(String id) {
+        HearthTree.Node next = find(id);
+        if (!visible(next)) return false;
+        focused = next;
+        detailsOpen = false;
+        return true;
+    }
+
+    void activate() {
+        if (view == View.OVERVIEW) {
+            if (focused.id().equals("guild")) { view = View.GUILD; detailsOpen = false; }
+        } else detailsOpen = true;
+    }
+
+    /** True when Back at the outermost level should close the screen. */
+    boolean back() {
+        if (detailsOpen) { detailsOpen = false; return false; }
+        if (view == View.GUILD) { overview(); return false; }
+        return true;
+    }
+
+    void overview() { view = View.OVERVIEW; focused = find("guild"); detailsOpen = false; }
+
+    boolean move(int dx, int dy) {
+        if (Math.abs(dx) + Math.abs(dy) != 1) return false;
+        HearthTree.Node best = null;
+        double bestScore = Double.POSITIVE_INFINITY;
+        for (var candidate : nodes) {
+            if (candidate == focused || !visible(candidate)) continue;
+            int x = candidate.x() - focused.x(), y = candidate.y() - focused.y();
+            int forward = x * dx + y * dy;
+            int sideways = Math.abs(x * dy - y * dx);
+            if (forward <= 0 || sideways > forward * 2) continue;
+            boolean connected = candidate.parent().equals(focused.id()) || focused.parent().equals(candidate.id());
+            // Vertical movement follows progression edges; horizontal movement favors the same row.
+            double score = forward + sideways * 4.0 - (dy != 0 && connected ? 10000 : 0);
+            if (score < bestScore || (score == bestScore && best != null && candidate.id().compareTo(best.id()) < 0)) {
+                best = candidate; bestScore = score;
+            }
+        }
+        return best != null && focus(best.id());
+    }
+
+    private HearthTree.Node find(String id) {
+        return nodes.stream().filter(n -> n.id().equals(id)).findFirst().orElseThrow();
+    }
+}

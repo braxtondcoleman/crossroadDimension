@@ -17,6 +17,10 @@ public final class ClientNetworkHandlers {
         HudNotificationOverlay.push(payload.message());
     }
 
+    public static void openHearth(com.example.examplemod.network.OpenHearthPayload payload) {
+        Minecraft.getInstance().setScreen(new HearthScreen(payload));
+    }
+
     public static void openGuildDesk(OpenGuildDeskPayload payload) {
         Minecraft.getInstance().setScreen(new ContractDeskScreen(payload));
     }

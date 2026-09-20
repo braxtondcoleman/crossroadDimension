@@ -1,5 +1,33 @@
 # Project State: Crossroad Dimension
 
+## Camera-follow adjustment (2026-09-20)
+- User verified hierarchical Hearth navigation in-game; this is the known-good navigation baseline.
+- Changed only HearthScreen camera-follow behavior: branch entry/exit retains smooth framing; same-branch focus preserves zoom and pans only enough to keep the full focused card inside a padded viewport. Oversized cards center without forcing zoom out. Detail activation/closing no longer reframes the camera.
+- Mouse wheel, +/- zoom, and Fit Tree remain explicit camera controls. No hierarchy, node layout, snapshot, or gameplay changes.
+- compileJava and build PASSED. Stop for manual camera-feel testing per TESTING.md.
+
+
+## Current milestone: hierarchical Hearth navigation (2026-09-20)
+- Previous Hearth tree is the user-verified baseline: rendering, Guild data, mouse pan/zoom, Fit Tree, selection/tooltips, and unchanged Guild gameplay confirmed in-game.
+- Added client-only HearthNavigation state (Overview/Guild plus node details). Overview shows only Hearth and the real Guild branch. Entering Guild eases the same graph camera into the branch; no replacement screen or fake branches.
+- Shared actions support spatial focus, activation, Back, Overview, zoom, fit, and detail scrolling. Vertical movement prefers progression connections; horizontal movement favors same-row siblings. Focus is highlighted and kept visible by viewport-edge panning. Locked nodes remain inspectable.
+- Keyboard: arrows/WASD move; Enter/Space activate; Esc/Backspace closes details, then returns to Overview, then closes screen; Home returns directly to Overview; F fits current view; +/- zoom; PgUp/PgDn scroll details. Mouse drag/scroll/click remain supported. Stationary-pointer tooltips are suppressed during keyboard navigation.
+- Only HearthScreen and new HearthNavigation changed in implementation for this breakpoint. Existing snapshot, node data, Guild progression, network behavior, crystal travel, worldgen, and saves preserved; no controller dependency or ticking system added.
+- compileJava and build PASSED. Direct Java harness exercised the actual navigator with a minimal node-value stub: hierarchy, details/back, hidden nodes, sibling/progression moves, boundaries, and 20 shuffled list orders passed. This is navigation logic verification, not render/in-game verification.
+- Stop for manual tests in TESTING.md: keyboard-only navigation, readable focus/details, smooth camera transitions, and mouse regression. No further integration or polish.
+
+
+## Verified baseline: Hearth Guild tree foundation (2026-09-20)
+- Tanuki village baseline is verified/committed per the user; it is protected and untouched by this breakpoint. Earlier Tanuki test entries below are historical.
+- Added `/crossroads hearth` under the existing operator command root (cheats/operator required). It opens a read-only Hearth -> Guild -> Logging/Mining node graph with all eight existing techniques, current ranks/XP, locked states, effect/requirement details, hover, selection, drag panning, pointer-centered zoom, and Fit tree.
+- GuildManager/GuildSavedData remain the only progression authority. A server snapshot is sent once per command; technique eligibility uses the existing GuildEnchantmentEligibility check, including legacy aliases and explicit locks. Rank names follow existing Guild command trial/rank semantics. No Hearth saves, mutation packets, tick scans, or polling. Reopen to refresh.
+- Client owns positioned nodes/icons, hierarchy edges, rendering, and interaction. Edges express progression order, not additional gameplay prerequisites. Unlock display means Guild eligibility, not that the held tool has the enchantment.
+- compileJava and build PASSED; new classes verified in the jar. An initial source-encoding diagnostic was fixed before the final clean compile. Existing process-local Java socket workaround was used. No resources changed; no new resource validation needed. No automated test sources exist.
+- Diff review confirms Guild progression, saved data, dispatcher, contracts, Quartermaster, crystal/realm behavior, and all Tanuki/resources unchanged. Runtime rendering, multiplayer delivery, pan/zoom, and progression display still require manual verification.
+- Future crystal integration boundary (NOT implemented): CrossroadsCrystalBlock.useWithoutItem resolves the anchor and calls RealmCrystalManager.openMenu. After that method validates the anchor, a future choice/navigation screen can offer Hearth and Realm Travel while preserving the existing OpenCrystalMenuPayload/CrossroadsCrystalScreen and server-validated travel actions. Reuse HearthGuildSnapshot.open for the Hearth branch; do not route it through Contract Desk actions.
+- Stop for manual tests in TESTING.md. No purchasing, further branches, art polish, or crystal integration at this breakpoint.
+
+
 ## Latest milestone: vanilla terrain support test (2026-09-20)
 - User verified terrain-matching layout_line_3 follows terrain and rigid house_1 receives local connector elevation; parts of houses still float above falling terrain.
 - Changed only structure/tanuki_village.json settings to terrain_adaptation: beard_thin and use_expansion_hack: true. Projections, pools, bamboo-jungle restriction, structure set, radius, NBT, processors, and Java preserved.
@@ -141,7 +169,7 @@
 ---
 
 ## 4. Systems Clarification (What Does NOT Exist)
-- **Hearth**: Does not exist in the codebase.
+- **Hearth**: Read-only Guild tree foundation implemented; in-game verification pending.
 - **Guild Master**: Does not exist under that name (implemented as `QuartermasterEntity` and `ContractDeskBlock`).
 - **Encounter**: Mod-level encounter system does not exist.
 - **Trophy**: Does not exist.
@@ -156,8 +184,6 @@
 ---
 
 ## 6. Current Playable Breakpoint
-- **Tanuki Village recovery baseline: manual natural-generation validation.**
+- Hierarchical Hearth navigation: build and navigation-logic checks pass; manual in-game test pending.
+- Run `/crossroads hearth`, then Down -> Enter to enter Guild without touching the mouse. Follow TESTING.md for the full short control checklist.
 - Build artifact: `build/libs/crossroaddimension-0.0.1.jar`.
-- Follow TESTING.md in a fresh world/new chunks; verify multiple villages using `/locate structure crossroaddimension:tanuki_village`.
-- Stop here. Do not activate other layouts/houses or add excavation unless a reproducible failure is investigated first.
-- Earlier forest/taiga and beard_thin guidance is superseded by this recovery and the user's explicit bamboo-jungle-only requirements.

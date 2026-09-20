@@ -1,0 +1,51 @@
+package com.example.examplemod.client;
+
+import com.example.examplemod.guild.GuildManager;
+import com.example.examplemod.network.OpenHearthPayload;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/** Client presentation only. Edges show hierarchy/rank order, not new unlock rules. */
+final class HearthTree {
+    record Node(String id, String parent, int x, int y, String title, String subtitle,
+                ItemStack icon, boolean unlocked, String details) {}
+    private HearthTree() {}
+
+    static List<Node> nodes(OpenHearthPayload p) {
+        List<Node> nodes = new ArrayList<>();
+        nodes.add(node("hearth", "", 0, 0, "HEARTH", "Your progression", Items.CAMPFIRE, true,
+                "Explore your Guild progression. This view cannot spend, unlock, or change anything."));
+        nodes.add(node("guild", "hearth", 0, 90, "GUILD", "Logging / Mining", Items.BOOK, true,
+                "Existing Guild ranks and techniques. Continue training through Contract Desks. Connections show progression order; they do not add prerequisites."));
+        nodes.add(node("logging", "guild", -120, 180, "LOGGING", p.loggingRank() + " / " + p.loggingProgress() + " XP", Items.IRON_AXE, true,
+                "Current rank: " + p.loggingRank() + ". Guild XP: " + p.loggingProgress() + ". Earn progression through Logging contracts and the existing promotion trial."));
+        nodes.add(node("mining", "guild", 120, 180, "MINING", p.miningRank() + " / " + p.miningProgress() + " XP", Items.IRON_PICKAXE, true,
+                "Current rank: " + p.miningRank() + ". Guild XP: " + p.miningProgress() + ". Earn progression through Mining contracts and the existing promotion trial."));
+        List<String> ids = OpenHearthPayload.TECHNIQUES;
+        String[] titles = {"Tree Feller", "Woodsman", "Canopy", "Forest's Grace", "Vein Miner I", "Tunneller", "Vein Miner II", "Rift Breaker"};
+        String[] ranks = {"Apprentice", "Journeyman", "Expert", "Master"};
+        int[] xp = {GuildManager.TRIAL_PROGRESS, GuildManager.JOURNEYMAN_PROGRESS, GuildManager.EXPERT_PROGRESS, GuildManager.MASTER_PROGRESS};
+        Item[] icons = {Items.IRON_AXE, Items.DIAMOND_AXE, Items.OAK_LEAVES, Items.OAK_SAPLING,
+                Items.IRON_PICKAXE, Items.STONE, Items.DIAMOND_PICKAXE, Items.AMETHYST_SHARD};
+        String[] effects = {"Harvest connected logs.", "Harvest connected Nether stems and mushroom blocks.",
+                "Harvest connected leaves and foliage attached to felled trees.", "A 20% chance to duplicate each eligible tree drop stack.",
+                "Harvest connected ore veins, up to 16 blocks.", "Mine a 3x3 area aligned to the mined face.",
+                "Harvest connected ore veins, up to 32 blocks.", "Harvest connected obsidian or crying obsidian, up to 8 blocks."};
+        for (int i = 0; i < ids.size(); i++) {
+            int tier = i % 4;
+            String parent = tier == 0 ? (i < 4 ? "logging" : "mining") : ids.get(i - 1);
+            String details = effects[i] + "\n\nGuild requirement: " + ranks[tier] + " tier (" + xp[tier] + " XP) and the existing technique unlock rules. "
+                    + (p.eligible(i) ? "Your Guild progression permits this technique. The matching tool enchantment is still required to use it."
+                    : "Currently locked by Guild progression or an explicit technique lock. Continue training at a Contract Desk.");
+            nodes.add(node(ids.get(i), parent, i < 4 ? -120 : 120, 270 + tier * 90, titles[i], ranks[tier] + " / " + xp[tier] + " XP", icons[i], p.eligible(i), details));
+        }
+        return List.copyOf(nodes);
+    }
+
+    private static Node node(String id, String parent, int x, int y, String title, String subtitle, Item icon, boolean unlocked, String details) {
+        return new Node(id, parent, x, y, title, subtitle, new ItemStack(icon), unlocked, details);
+    }
+}
