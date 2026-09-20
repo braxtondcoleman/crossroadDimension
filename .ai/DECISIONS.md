@@ -123,3 +123,11 @@ This document records the accepted and rejected architectural decisions for the 
 - **Status**: ACCEPTED for the crystal integration breakpoint.
 - **Decision**: Route the owner's realm-side crystal through Hearth, carrying the existing travel-menu payload as an optional handoff. Reuse the current travel screen and server action handler. A screen parent supports Back; travel actions close the UI. Debug Hearth has no fabricated anchor.
 - **Rationale**: Hearth owns navigation only. Realm ownership, destinations, persistence, validation, teleportation, and animation remain in the working realm system. Outside and guest entry paths are preserved.
+
+
+## 14. Guild Independence from Hearth and the Crossroad Realm
+- **Date**: 2026-09-20
+- **Status**: ACCEPTED.
+- **Decision**: The Guild is an external world organization, independent of the player's Crossroad realm and Hearth. Contracts, reputation, ranks, promotions, techniques, and enchantment progression remain Guild-owned systems.
+- **Hearth boundary**: Hearth may display the player's Guild relationship/status; it does not currently own or replace Guild progression. Do not add a second Hearth activation requirement to Guild techniques unless this design is intentionally revisited.
+- **Rationale**: Convenient access and status display do not transfer progression ownership to Hearth. Future settlement access to Guild services must retain the Guild's external identity and authority.

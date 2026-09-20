@@ -1,5 +1,11 @@
 # Project State: Crossroad Dimension
 
+## Design constraint: independent external Guild (2026-09-20)
+- The Guild remains independent of the player's Crossroad realm and Hearth. Guild systems own contracts, reputation, ranks, promotions, techniques, and enchantment progression.
+- Hearth displays the player's Guild relationship/status; it does not own or replace progression. No second Hearth activation gate for Guild techniques unless intentionally revisited (DECISIONS.md, decision 14).
+- Documentation-only clarification; implementation and the current playable breakpoint are unchanged. Future service-access concepts remain in BACKLOG.md.
+
+
 ## Current milestone: crystal -> Hearth -> Realm Travel (2026-09-20)
 - User verified and committed the Hearth tree, hierarchy, and camera baseline before this change.
 - RealmCrystalManager.openMenu now opens Hearth only when the interacting player owns the linked crystal and is using its realm-side anchor. Outside anchors and guest interactions retain the existing direct travel menu. Crystal block/block entity and animation code are untouched.

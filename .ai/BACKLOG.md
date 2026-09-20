@@ -47,6 +47,7 @@ New ideas that do not affect the current dependency chain should be recorded her
 ---
 
 ## 4. Long-Term Concept Ideas
+- [ ] **Guild Representative / Liaison (concept only; not implemented)**: A future high-reputation reward may allow an NPC representing the external Guild to establish themselves in the player's settlement. They could offer convenient Guild trades, services, and contracts while remaining an external Guild representative. This must not transfer Guild progression ownership to Hearth or add a second Hearth activation requirement to techniques. Defer implementation and detailed reward/service design until explicitly revisited.
 - **Pocket Realm Customization**:
   - Biome attunement / changing the void biome.
   - Template selection upon realm creation.
