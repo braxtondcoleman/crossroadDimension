@@ -1,6 +1,7 @@
 package com.example.examplemod.portal;
 
 import com.example.examplemod.CrossroadDimension;
+import com.example.examplemod.hearth.HearthGuildSnapshot;
 import com.example.examplemod.network.HudNotifications;
 import com.example.examplemod.network.OpenCrystalMenuPayload;
 import com.example.examplemod.realm.PocketRealmData;
@@ -125,12 +126,13 @@ public class RealmCrystalManager {
 
         RealmCrystalData data = crystal.get();
         boolean owner = data.owner().equals(player.getUUID());
-        PacketDistributor.sendToPlayer(player, new OpenCrystalMenuPayload(
-                anchorPos.pos(),
-                owner,
-                data.ownerName(),
-                data.isRealmAnchor(anchorPos)
-        ));
+        OpenCrystalMenuPayload menu = new OpenCrystalMenuPayload(
+                anchorPos.pos(), owner, data.ownerName(), data.isRealmAnchor(anchorPos));
+        if (owner && menu.insideRealm()) {
+            HearthGuildSnapshot.open(player, Optional.of(menu));
+        } else {
+            PacketDistributor.sendToPlayer(player, menu);
+        }
     }
 
     public void handleMenuAction(ServerPlayer player, BlockPos anchorPos, String action) {

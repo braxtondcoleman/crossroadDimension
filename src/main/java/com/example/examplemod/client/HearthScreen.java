@@ -29,6 +29,8 @@ public final class HearthScreen extends Screen {
     private final List<HearthTree.Node> nodes;
 
     private final HearthNavigation navigation;
+    // Opaque handoff to the existing travel UI; Hearth does not interpret realm state.
+    private final java.util.Optional<com.example.examplemod.network.OpenCrystalMenuPayload> travelMenu;
 
     private double panX, panY, zoom = 1;
     private double targetX, targetY, targetZoom = 1;
@@ -47,6 +49,7 @@ public final class HearthScreen extends Screen {
         super(Component.literal("Hearth"));
 
         nodes = HearthTree.nodes(snapshot);
+        travelMenu = snapshot.travelMenu();
 
         navigation = new HearthNavigation(nodes);
 
@@ -74,9 +77,9 @@ public final class HearthScreen extends Screen {
     public void fitTree() {
         boolean overview = navigation.view() == HearthNavigation.View.OVERVIEW;
         targetZoom = Math.max(0.25, Math.min(overview ? 0.8 : 1,
-                Math.min((graphRight - 36) / (overview ? 200.0 : 432.0),
+                Math.min((graphRight - 36) / (overview ? 440.0 : 432.0),
                         (graphBottom - 66) / (overview ? 170.0 : 530.0))));
-        targetX = (12 + graphRight) / 2.0;
+        targetX = (12 + graphRight) / 2.0 + (overview ? 120 * targetZoom : 0);
         targetY = (44 + graphBottom) / 2.0 - (overview ? 45 : 315) * targetZoom;
         panning = false;
     }
@@ -87,6 +90,11 @@ public final class HearthScreen extends Screen {
     }
 
     public void activate() {
+        if (navigation.view() == HearthNavigation.View.OVERVIEW
+                && navigation.focused().id().equals("realm_travel") && travelMenu.isPresent()) {
+            minecraft.setScreen(new CrossroadsCrystalScreen(travelMenu.get(), this));
+            return;
+        }
         var oldView = navigation.view();
         navigation.activate();
         detailScroll = 0;
@@ -159,7 +167,7 @@ public final class HearthScreen extends Screen {
 
         g.text(font, "HEARTH", 14, 10, GOLD);
 
-        g.text(font, navigation.view() == HearthNavigation.View.OVERVIEW ? "Overview / Select Guild" : "Hearth > Guild", 14, 25, MUTED);
+        g.text(font, navigation.view() == HearthNavigation.View.OVERVIEW ? "Overview / Select a branch" : "Hearth > Guild", 14, 25, MUTED);
 
         g.fill(12, 43, graphRight, graphBottom, 0xFF161F2A);
 
@@ -180,6 +188,11 @@ public final class HearthScreen extends Screen {
             if (!navigation.visible(parent)) continue;
             int color = node.unlocked() ? 0xFF568C77 : 0xFF465264;
 
+            if (parent.y() == node.y()) {
+                g.fill(Math.min(parent.x(), node.x()) + CARD_W / 2, node.y() - 1,
+                        Math.max(parent.x(), node.x()) - CARD_W / 2, node.y() + 1, color);
+                continue;
+            }
             int y1 = parent.y() + CARD_H / 2, y2 = node.y() - CARD_H / 2;
 
             int middle = (y1 + y2) / 2;
@@ -215,7 +228,7 @@ public final class HearthScreen extends Screen {
 
             g.text(font, node.subtitle(), x + 8, y + 27, MUTED);
 
-            g.text(font, node.parent().isEmpty() || node.id().equals("guild") || node.id().equals("logging") || node.id().equals("mining")
+            g.text(font, node.parent().isEmpty() || node.id().equals("guild") || node.id().equals("realm_travel") || node.id().equals("logging") || node.id().equals("mining")
 
                     ? "BRANCH" : node.unlocked() ? "UNLOCKED" : "LOCKED", x + 8, y + 41, node.unlocked() ? GREEN : MUTED);
 
@@ -255,10 +268,10 @@ public final class HearthScreen extends Screen {
         String text = selected.title() + "\n" + selected.subtitle() + "\n\n"
                 + (navigation.detailsOpen() ? status + "\n" + selected.details()
                     : navigation.view() == HearthNavigation.View.OVERVIEW
-                        ? "Select Guild and press Enter to explore its progression tree."
+                        ? "Select Guild or Realm Travel, then press Enter."
                         : status + "\nPress Enter / Space for details.")
                 + "\n\nArrows / WASD: focus\nEnter / Space: activate\nEsc / Backspace: back\nHome: overview\nF: fit tree\n+ / -: zoom\nPgUp / PgDn: read more"
-                + "\n\nDrag: pan / Scroll: zoom\nClick node: activate\nView only. Reopen /crossroads hearth to refresh.";
+                + "\n\nDrag: pan / Scroll: zoom\nClick node: activate\nGuild view only. Reopen Hearth to refresh.";
 
         var lines = font.split(Component.literal(text), textWidth);
 

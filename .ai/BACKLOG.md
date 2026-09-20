@@ -7,13 +7,15 @@ New ideas that do not affect the current dependency chain should be recorded her
 
 ## 1. Immediate / Active Priority (Current Milestone)
 
-### Milestone: Hierarchical Hearth Navigation
+### Milestone: Crystal / Hearth Integration
 - [x] Read-only Guild snapshot and positioned progression tree with pan/zoom, hover, and selection; compile/build passed.
 - [x] User verified the first Hearth tree in-game: rendering/data, mouse navigation, selection/tooltips, and unchanged Guild gameplay.
 - [x] Overview/Guild hierarchy, shared spatial actions, keyboard navigation, and camera easing implemented; builds and navigation-logic checks passed.
-- [ ] Manual navigation breakpoint verification per TESTING.md; multiplayer snapshot verification remains a follow-up test. Stop here.
+- [x] User verified and committed hierarchy and camera behavior.
+- [x] Owner realm-side crystal opens Hearth; Realm Travel reuses existing UI/logic; builds and navigation checks pass.
+- [ ] Manual crystal entry, travel/back, multiplayer, and animation regression per TESTING.md. Stop here.
 - Tanuki village baseline is verified/committed per the user and remains untouched.
-- Deferred: crystal/Hearth navigation integration, additional Hearth branches, purchasing/unlocking, and final art.
+- Deferred: actual controller bindings, additional Hearth branches, purchasing/unlocking, and final art.
 
 ---
 

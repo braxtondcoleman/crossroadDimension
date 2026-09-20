@@ -27,6 +27,18 @@ Always remember: **Never claim something is verified just because it compiles.**
 
 ## 2. In-Game Testing Procedures
 
+### Crystal / Hearth / Realm Travel (current breakpoint)
+1. Use matching client/server mod builds. Enter your personal realm using the outside crystal: its existing direct travel menu, slam/transition, and realm arrival should behave as before.
+2. Interact with either half of your realm-side crystal as its owner (no operator permission needed). Hearth overview should open and show Guild and Realm Travel.
+3. Keyboard only: from central Hearth, Down then Enter opens Guild. Check existing tree navigation, locked states, zoom preservation, and details. Home returns to overview. Select Realm Travel with Left (or return to central Hearth then Left), then Enter; it must open the existing travel menu.
+4. In travel UI, use arrows/W/S or Tab and Enter/Space. Escape, Backspace, and Back to Hearth should return to Hearth without traveling. Mouse branch selection and buttons must also work.
+5. Reopen Realm Travel and activate Exit Realm: UI closes, the normal slam/disappear/reform flow runs, and you arrive at the original outside anchor. Test Bring Nearby using the existing owner flow as well. Verify idle floating/rotation remains unchanged.
+6. Run `/crossroads hearth` with operator/cheats: Guild still works. Realm Travel is unavailable without crystal context and explains how to use the inner crystal; it must not initiate remote travel.
+7. If testing multiplayer, confirm a guest's crystal interaction retains the existing direct menu and owner-only options remain unchanged. Existing Guild contracts/techniques/progression must still work.
+
+Compile/build and isolated navigation checks passed. Actual travel, visuals, networking, and the return-to-Hearth path require this manual test. Stop here.
+
+
 ### Camera-follow adjustment (current test)
 1. Open `/crossroads hearth`, enter Guild, and set a comfortable zoom using wheel or +/-.
 2. Navigate between visible nodes: zoom must stay unchanged and camera should stay still while the whole focused card fits inside the padded viewport. Navigate toward/off an edge: only the necessary smooth pan should occur.

@@ -17,9 +17,13 @@ final class HearthTree {
     static List<Node> nodes(OpenHearthPayload p) {
         List<Node> nodes = new ArrayList<>();
         nodes.add(node("hearth", "", 0, 0, "HEARTH", "Your progression", Items.CAMPFIRE, true,
-                "Explore your Guild progression. This view cannot spend, unlock, or change anything."));
+                "Explore your Guild progression or open Realm Travel. Progression is view-only."));
         nodes.add(node("guild", "hearth", 0, 90, "GUILD", "Logging / Mining", Items.BOOK, true,
                 "Existing Guild ranks and techniques. Continue training through Contract Desks. Connections show progression order; they do not add prerequisites."));
+        nodes.add(node("realm_travel", "hearth", -240, 0, "REALM TRAVEL", "Crossroad crystal", Items.ENDER_PEARL,
+                p.travelMenu().isPresent(), p.travelMenu().isPresent()
+                        ? "Open the existing realm travel menu for this crystal. Back returns to Hearth."
+                        : "Interact with your crystal inside your personal Crossroad realm to access travel. The debug Hearth has no linked crystal."));
         nodes.add(node("logging", "guild", -120, 180, "LOGGING", p.loggingRank() + " / " + p.loggingProgress() + " XP", Items.IRON_AXE, true,
                 "Current rank: " + p.loggingRank() + ". Guild XP: " + p.loggingProgress() + ". Earn progression through Logging contracts and the existing promotion trial."));
         nodes.add(node("mining", "guild", 120, 180, "MINING", p.miningRank() + " / " + p.miningProgress() + " XP", Items.IRON_PICKAXE, true,

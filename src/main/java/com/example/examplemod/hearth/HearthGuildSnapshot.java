@@ -5,6 +5,8 @@ import com.example.examplemod.enchantment.GuildEnchantmentEligibility;
 import com.example.examplemod.guild.GuildManager;
 import com.example.examplemod.guild.GuildPlayerData;
 import com.example.examplemod.network.OpenHearthPayload;
+import com.example.examplemod.network.OpenCrystalMenuPayload;
+import java.util.Optional;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -15,7 +17,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class HearthGuildSnapshot {
     private HearthGuildSnapshot() {}
 
-    public static void open(ServerPlayer player) {
+    public static void open(ServerPlayer player) { open(player, Optional.empty()); }
+
+    public static void open(ServerPlayer player, Optional<OpenCrystalMenuPayload> travelMenu) {
         GuildPlayerData data = new GuildManager().playerData(player);
         var enchantments = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         int mask = 0;
@@ -26,7 +30,7 @@ public final class HearthGuildSnapshot {
         }
         PacketDistributor.sendToPlayer(player, new OpenHearthPayload(data.forestryProgress(), data.miningProgress(),
                 rank(data.forestryProgress(), data.unlockedTechniques().contains("tree_capacitor")),
-                rank(data.miningProgress(), data.unlockedTechniques().contains("vein_miner")), mask));
+                rank(data.miningProgress(), data.unlockedTechniques().contains("vein_miner")), mask, travelMenu));
     }
 
     // Same rank semantics as the existing Guild info command, including the trial unlock gate.

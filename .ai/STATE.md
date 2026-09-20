@@ -1,5 +1,16 @@
 # Project State: Crossroad Dimension
 
+## Current milestone: crystal -> Hearth -> Realm Travel (2026-09-20)
+- User verified and committed the Hearth tree, hierarchy, and camera baseline before this change.
+- RealmCrystalManager.openMenu now opens Hearth only when the interacting player owns the linked crystal and is using its realm-side anchor. Outside anchors and guest interactions retain the existing direct travel menu. Crystal block/block entity and animation code are untouched.
+- Hearth overview adds Realm Travel to the left of the central Hearth; Guild and its entire subtree retain their positions and behavior. Shared mouse/keyboard activation hands off to the existing CrossroadsCrystalScreen.
+- OpenHearthPayload carries an optional existing OpenCrystalMenuPayload using that payload's codec. No duplicated destinations, ownership rules, realm save data, or teleport logic. Hearth payload registration is version 2; client/server need matching builds. Existing travel payloads/handlers are unchanged.
+- Travel screen Back/Escape/Backspace returns to its originating Hearth; the direct legacy travel screen still closes normally. Travel actions close all UI and use the unchanged server-authoritative action validation/slam/teleport flow. Initial button focus and W/S support allow keyboard-only use alongside arrows/Tab and Enter/Space.
+- `/crossroads hearth` remains the developer entry point. It intentionally has no crystal context: Guild works and Realm Travel shows an instruction to use the owner's inner crystal instead of inventing a remote travel target.
+- compileJava and build PASSED; isolated actual-navigator checks passed across 20 shuffled node orders, including travel branch visibility/navigation and unavailable-context details. Diff checks confirm existing travel logic after openMenu, Guild systems, commands, realm services/saves, crystal animation implementation, and all resources unchanged.
+- In-game crystal routing, return navigation, actual travel, guest/owner behavior, and animations remain pending manual verification. Stop here; no polish, gamepad API, purchasing, or other branches.
+
+
 ## Camera-follow adjustment (2026-09-20)
 - User verified hierarchical Hearth navigation in-game; this is the known-good navigation baseline.
 - Changed only HearthScreen camera-follow behavior: branch entry/exit retains smooth framing; same-branch focus preserves zoom and pans only enough to keep the full focused card inside a padded viewport. Oversized cards center without forcing zoom out. Detail activation/closing no longer reframes the camera.
@@ -184,6 +195,6 @@
 ---
 
 ## 6. Current Playable Breakpoint
-- Hierarchical Hearth navigation: build and navigation-logic checks pass; manual in-game test pending.
-- Run `/crossroads hearth`, then Down -> Enter to enter Guild without touching the mouse. Follow TESTING.md for the full short control checklist.
+- Crystal/Hearth integration: compile/build and navigation checks pass; awaiting manual testing.
+- Interact with your realm-side crystal, select Guild or Realm Travel, test Back-to-Hearth, then actual travel and animation regression per TESTING.md.
 - Build artifact: `build/libs/crossroaddimension-0.0.1.jar`.

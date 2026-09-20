@@ -19,7 +19,9 @@ final class HearthNavigation {
     HearthTree.Node focused() { return focused; }
     boolean detailsOpen() { return detailsOpen; }
     boolean visible(HearthTree.Node node) {
-        return view == View.OVERVIEW ? node.id().equals("hearth") || node.id().equals("guild") : !node.id().equals("hearth");
+        return view == View.OVERVIEW
+                ? node.id().equals("hearth") || node.id().equals("guild") || node.id().equals("realm_travel")
+                : !node.id().equals("hearth") && !node.id().equals("realm_travel");
     }
 
     boolean focus(String id) {
@@ -33,6 +35,7 @@ final class HearthNavigation {
     void activate() {
         if (view == View.OVERVIEW) {
             if (focused.id().equals("guild")) { view = View.GUILD; detailsOpen = false; }
+            else if (focused.id().equals("realm_travel")) detailsOpen = true;
         } else detailsOpen = true;
     }
 

@@ -6,14 +6,20 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.client.input.KeyEvent;
+import org.lwjgl.glfw.GLFW;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public class CrossroadsCrystalScreen extends Screen {
     private final OpenCrystalMenuPayload payload;
+    private final Screen parent;
 
-    public CrossroadsCrystalScreen(OpenCrystalMenuPayload payload) {
+    public CrossroadsCrystalScreen(OpenCrystalMenuPayload payload) { this(payload, null); }
+
+    public CrossroadsCrystalScreen(OpenCrystalMenuPayload payload, Screen parent) {
         super(Component.literal(realmTitle(payload)));
         this.payload = payload;
+        this.parent = parent;
     }
 
     @Override
@@ -23,13 +29,13 @@ public class CrossroadsCrystalScreen extends Screen {
         int y = height / 2 - 12;
         int spacing = 24;
 
-        addRenderableWidget(Button.builder(Component.literal(payload.insideRealm() ? "Exit Realm" : "Enter Realm"), button -> sendAndClose("enter")).bounds(x, y, buttonWidth, 20).build());
+        setInitialFocus(addRenderableWidget(Button.builder(Component.literal(payload.insideRealm() ? "Exit Realm" : "Enter Realm"), button -> sendAndClose("enter")).bounds(x, y, buttonWidth, 20).build()));
         int next = y + spacing;
         if (payload.owner()) {
             addRenderableWidget(Button.builder(Component.literal("Bring Nearby"), button -> sendAndClose("bring_nearby")).bounds(x, next, buttonWidth, 20).build());
             next += spacing;
         }
-        addRenderableWidget(Button.builder(Component.literal("Close"), button -> onClose()).bounds(x, next, buttonWidth, 20).build());
+        addRenderableWidget(Button.builder(Component.literal(parent == null ? "Close" : "Back to Hearth"), button -> onClose()).bounds(x, next, buttonWidth, 20).build());
     }
 
     @Override
@@ -53,7 +59,19 @@ public class CrossroadsCrystalScreen extends Screen {
 
     private void sendAndClose(String action) {
         ClientPacketDistributor.sendToServer(new CrystalMenuActionPayload(payload.anchorPos(), action));
-        onClose();
+        // Travel closes the UI instead of returning to an out-of-date Hearth during teleport.
+        minecraft.setScreen(null);
+    }
+
+    @Override public void onClose() { minecraft.setScreen(parent); }
+
+    @Override public boolean keyPressed(KeyEvent event) {
+        if (event.key() == GLFW.GLFW_KEY_BACKSPACE) { onClose(); return true; }
+        if (event.key() == GLFW.GLFW_KEY_W || event.key() == GLFW.GLFW_KEY_S) {
+            return super.keyPressed(new KeyEvent(event.key() == GLFW.GLFW_KEY_W ? GLFW.GLFW_KEY_UP : GLFW.GLFW_KEY_DOWN,
+                    event.scancode(), event.modifiers()));
+        }
+        return super.keyPressed(event);
     }
 
     private static String realmTitle(OpenCrystalMenuPayload payload) {

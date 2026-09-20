@@ -30,7 +30,9 @@ public class TravelNetwork {
                 .playToClient(HudNotificationPayload.TYPE, HudNotificationPayload.STREAM_CODEC, TravelNetwork::handleHudNotification);
         event.registrar(NETWORK_VERSION)
                 .playToServer(GuildDeskActionPayload.TYPE, GuildDeskActionPayload.STREAM_CODEC, TravelNetwork::handleGuildDeskAction)
-                .playToClient(OpenGuildDeskPayload.TYPE, OpenGuildDeskPayload.STREAM_CODEC, TravelNetwork::handleOpenGuildDesk)
+                .playToClient(OpenGuildDeskPayload.TYPE, OpenGuildDeskPayload.STREAM_CODEC, TravelNetwork::handleOpenGuildDesk);
+        // Hearth v2 carries the existing optional crystal menu; other travel payloads are unchanged.
+        event.registrar("2")
                 .playToClient(OpenHearthPayload.TYPE, OpenHearthPayload.STREAM_CODEC, (payload, context) ->
                         context.enqueueWork(() -> runClientPayloadHandler("openHearth", OpenHearthPayload.class, payload)));
     }

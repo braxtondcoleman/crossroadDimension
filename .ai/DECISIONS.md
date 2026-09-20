@@ -116,3 +116,10 @@ This document records the accepted and rejected architectural decisions for the 
 - **Status**: ACCEPTED for the navigation breakpoint.
 - **Decision**: Keep overview, Guild focus, and detail state client-side, with spatial navigation independent of input devices. Screen actions adapt mouse/keyboard now and future controller bindings later. Camera easing runs only while rendering this screen; manual pan/zoom cancels camera travel.
 - **Rationale**: Builds on the verified graph and server snapshot without changing progression or adding a controller dependency. Back unwinds details, branch, and overview; direct Overview bypasses intermediate levels.
+
+
+## 13. Crystal Hearth Entry with Existing Travel Context
+- **Date**: 2026-09-20
+- **Status**: ACCEPTED for the crystal integration breakpoint.
+- **Decision**: Route the owner's realm-side crystal through Hearth, carrying the existing travel-menu payload as an optional handoff. Reuse the current travel screen and server action handler. A screen parent supports Back; travel actions close the UI. Debug Hearth has no fabricated anchor.
+- **Rationale**: Hearth owns navigation only. Realm ownership, destinations, persistence, validation, teleportation, and animation remain in the working realm system. Outside and guest entry paths are preserved.
