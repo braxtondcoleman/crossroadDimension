@@ -5,7 +5,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "crossroaddimension:tanuki_village/layout_line_3",
         "processors": "minecraft:empty",
-        "projection": "rigid"
+        "projection": "terrain_matching"
       },
       "weight": 1
     }

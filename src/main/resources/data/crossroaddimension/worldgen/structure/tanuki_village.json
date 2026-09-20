@@ -11,7 +11,7 @@
                      },
     "start_pool":  "crossroaddimension:tanuki_village/start_pool",
     "step":  "surface_structures",
-    "terrain_adaptation":  "none",
-    "use_expansion_hack":  false,
+    "terrain_adaptation":  "beard_thin",
+    "use_expansion_hack":  true,
     "project_start_to_heightmap":  "WORLD_SURFACE_WG"
 }
