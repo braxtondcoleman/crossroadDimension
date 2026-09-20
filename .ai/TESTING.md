@@ -1,0 +1,148 @@
+# Testing Guide: Crossroad Dimension
+
+This document describes how to verify and test mod features autonomously and in-game.
+Always remember: **Never claim something is verified just because it compiles.**
+
+---
+
+## 1. Automated & Build Checks
+
+### Compiling and Building
+```powershell
+.\gradlew.bat compileJava
+.\gradlew.bat build
+```
+
+### Launching Test Client
+```powershell
+.\gradlew.bat runClient
+```
+
+### Launching Dedicated Test Server
+```powershell
+.\gradlew.bat runServer
+```
+
+---
+
+## 2. In-Game Testing Procedures
+
+### A. Tanuki Village Path Terrain Matching (Current Breakpoint)
+1. Use the rebuilt mod in a fresh test world or newly generated chunks; existing villages will not change.
+2. Run `/locate structure crossroaddimension:tanuki_village`. Visit several distinct naturally generated villages, traveling far enough between searches to find new results.
+3. Verify:
+   - Bamboo jungle only, with an actual village at each result.
+   - The layout_line_3 path follows terrain reasonably.
+   - Each rigid house_1 is positioned relative to its local path connector; house geometry is not distorted.
+   - Intentional below-grade areas remain below grade and interiors remain clear.
+   - No floating houses, excessive burial, or giant terrain shelves.
+4. Record seed, coordinates, and symptoms if any check fails.
+
+Only the start projection changed to terrain_matching; houses remain rigid. JSON validation, compileJava, and build passed. These gameplay checks remain pending.
+
+### B. Pocket Realm & Crossroads Crystal
+1. Give yourself creative or travel materials.
+2. Hold the **H** key in the Overworld.
+   - Observe gold text `"Crossroads Placement"` and particle indicators.
+3. While aiming at the top face of a valid solid block with 2 air blocks above, right-click.
+   - Confirm HUD notification: `"Crossroads Crystal anchored. Right-click it to travel."`
+4. Right-click the lower crystal block to open `CrossroadsCrystalScreen`.
+5. Click **ENTER REALM**.
+   - Observe crystal slam animation and audio cue.
+   - Confirm arrival on a 5×5 smooth stone platform at (0, 80, 0) in the void pocket realm.
+6. Right-click the realm crystal anchor to return to the Overworld.
+7. Test Group Travel:
+   - Bring a passive mob (e.g. cow or wolf) within 3 blocks of the crystal.
+   - Click **BRING NEARBY CREATURES** and verify the mob accompanies you into the realm.
+
+### C. Guild Outposts & Contract Desk
+1. Teleport to a village:
+   ```minecraft
+   /locate structure minecraft:village_plains
+   ```
+2. Search the perimeter (25–60 blocks out) for a generated `quartermaster_outpost` structure.
+3. Check the `QuartermasterEntity`:
+   - Verify it is positioned near the Contract Desk.
+   - Verify ambient villager sounds and idle animations.
+4. Test Night / Sleep Behavior:
+   ```minecraft
+   /time set 13000
+   ```
+   - Watch the Quartermaster pathfind to the outpost bed and play the sleeping animation.
+   - Right-click the Contract Desk while the Quartermaster sleeps: verify overlay message indicating staff is sleeping.
+5. Test Daylight Contracts:
+   ```minecraft
+   /time set day
+   ```
+   - Right-click the Contract Desk to open `ContractDeskScreen`.
+   - Select **Logging** or **Mining** on the First Visit screen and click **BEGIN TRAINING**.
+   - Accept the generated commission.
+   - Chop logs or mine target blocks; observe commission counter incrementing.
+   - Return to the desk, click **COLLECT**, and verify Emerald reward and Guild XP progress.
+
+### D. Gathering Techniques & Enchanting Table
+1. Set rank via admin command:
+   ```minecraft
+   /crossroads guild rank logging apprentice
+   ```
+2. Place an Enchanting Table with 15 bookshelves.
+3. Insert an iron/diamond axe.
+   - Confirm that **Tree Feller I** can now appear as an offer.
+4. Reset rank (`/crossroads guild reset logging`) and re-check the table.
+   - Confirm **Tree Feller I** is filtered out and no longer offered.
+5. In-World Technique Test:
+   ```minecraft
+   /crossroads guild grant all
+   ```
+   - Chop the base of a tree with an axe enchanted with Tree Feller: entire tree drops without server lag or cascade crashes.
+   - Mine an ore block with a pickaxe enchanted with Vein Miner: connected vein blocks break simultaneously.
+
+### E. Attunable Wisp Jar
+1. Obtain a Wisp Jar (`/give @s crossroaddimension:wisp_jar`).
+2. Place a raw ore (e.g. `minecraft:raw_iron` or `minecraft:raw_copper`) in your off-hand.
+3. Right-click the Wisp Jar:
+   - Confirm attunement overlay message and chime sound.
+   - Verify tooltip displays the attunement and 100/100 resonance.
+4. Hold right-click to survey:
+   - Observe purple/colored wisp breadcrumbs leading toward the nearest ore deposit.
+   - Observe resonance decrementing every 2 seconds of active surveying.
+
+### F. Rideable Cannon
+1. Place a cannon (`/give @s crossroaddimension:cannon`).
+2. Right-click the cannon to mount as driver.
+   - Move mouse up/down to adjust barrel pitch (-5° to 85°).
+   - Use WASD to drive the cannon on land.
+3. Load another player or TNT:
+   - Have another player right-click the cannon to enter the barrel (or insert TNT).
+4. Fire:
+   - Press fire payload button.
+   - Confirm passenger is propelled forward along the barrel trajectory with high speed.
+
+### G. Harvester Phantom
+1. Summon the Harvester Phantom directly:
+   ```minecraft
+   /summon crossroaddimension:harvester_phantom
+   ```
+2. Switch to Survival under open sky (`/gamemode survival`).
+3. Observe AI behavior:
+   - Circles above the player.
+   - Swoops down and mounts the player.
+   - Carries player upward to ceiling height while preventing dismount.
+   - Drops player and enters cooldown.
+   - Attack the harvester while being carried: verify immediate release.
+
+### H. Tanuki Entity
+1. Spawn an animal Tanuki:
+   ```minecraft
+   /summon crossroaddimension:tanuki
+   ```
+   - Observe strolling, curious pauses (head tilt), and sleeping at night.
+2. Spawn a villager-disguised Tanuki:
+   ```minecraft
+   /give @s crossroaddimension:villager_tanuki_spawn_egg
+   ```
+   - Right-click to spawn: verify villager clothing and wagging tail.
+3. Attack the villager Tanuki:
+   - Confirm instant poof smoke particles and sound effect.
+   - Confirm it instantly transforms into an animal Tanuki and flees at high speed.
+   - Wait 13 seconds (8s flee + 5s calm): confirm poof particles and automatic re-transformation back into villager disguise.

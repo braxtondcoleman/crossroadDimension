@@ -1,0 +1,104 @@
+# Architecture Decisions: Crossroad Dimension
+
+This document records the accepted and rejected architectural decisions for the project.
+
+---
+
+## 1. Interaction via Contract Desk vs. Direct Mob Dialogue
+- **Date**: 2026-06 / 2026-07
+- **Status**: **ACCEPTED**
+- **Decision**: Players interact directly with the `ContractDeskBlock`. The `QuartermasterEntity` acts strictly as an outpost presence validator and atmospheric mob.
+- **Rationale**:
+  - Eliminates clunky villager trade GUI overrides and complex dialogue systems.
+  - Keeps the interaction point static, reliable, and predictable.
+  - Allows clean state checking (e.g. unstaffed desk, Quartermaster sleeping).
+
+---
+
+## 2. Dynamic Runtime Dimensions via Infiniverse API
+- **Date**: 2026-06
+- **Status**: **ACCEPTED**
+- **Decision**: Use `InfiniverseAPI` to allocate runtime player dimensions (`crossroaddimension:pocket_realm/<uuid>`) on demand rather than static dimension JSONs.
+- **Rationale**:
+  - Each player can own an isolated, personal pocket realm with its own dimension key.
+  - Avoids pre-generating millions of dimensions or packing players into shared dimension space with distance hacks.
+
+---
+
+## 3. Dynamic Enchantment Table Filtering via Mixin
+- **Date**: 2026-07
+- **Status**: **ACCEPTED**
+- **Decision**: Filter available enchantment offers in `EnchantmentMenu` using a mixin (`EnchantmentMenuMixin`) backed by `GuildEnchantmentEligibility`.
+- **Rationale**:
+  - Players retain the standard vanilla enchanting table workflow.
+  - Prevents players from rolling high-tier guild techniques (Tree Feller, Vein Miner II, etc.) without first proving their rank at the guild.
+  - Avoids creating an unnecessary separate "guild enchantment table" block.
+
+---
+
+## 4. Dedicated Quartermaster Entity vs. Vanilla Villager
+- **Date**: 2026-07
+- **Status**: **ACCEPTED**
+- **Decision**: Implement `QuartermasterEntity` extending `PathfinderMob` with GeckoLib animations, completely independent of vanilla `Villager`.
+- **Rationale**:
+  - Vanilla villagers carry heavy AI brains (gossip, panic, breeding, job-site POI claiming, raid behaviors, zombie conversions) that frequently break custom mod behaviors.
+  - A lightweight custom entity allows simple, dedicated out-of-the-box behaviors (staying near desk, sleeping at night, taking damage reactions).
+
+---
+
+## 5. Independent Harvester Phantom Spawner
+- **Date**: 2026-07
+- **Status**: **ACCEPTED**
+- **Decision**: Implement `HarvesterPhantomSpawner` as a `CustomSpawner` hooked via `ModifyCustomSpawnersEvent`, leaving vanilla phantom spawning untouched.
+- **Rationale**:
+  - Guarantees 100% compatibility with vanilla mechanics and other phantom/insomnia mods.
+  - Allows dedicated spawning rules (>108,000 insomnia ticks, open sky, 1/20 roll).
+
+---
+
+## 6. Centralized Block Harvest Dispatcher & Recursion Guard
+- **Date**: 2026-07
+- **Status**: **ACCEPTED**
+- **Decision**: Funnel all custom block-breaking techniques through `GuildEnchantmentDispatcher` with a per-player UUID re-entrancy set (`cascading.add(player.getUUID())`).
+- **Rationale**:
+  - Breaking connected logs or vein ores triggers `BreakBlockEvent`. Without a re-entrancy guard, this causes infinite recursive event cascades and crashes the server.
+
+---
+
+## 7. Single Attunable Wisp Jar vs. Multiple Survey Scopes
+- **Date**: 2026-07 (commit `08625ea`)
+- **Status**: **ACCEPTED**
+- **Decision**: Consolidate individual survey scope items into a single `WispJarItem` utilizing NeoForge `DataComponents` (`WispJarData`) and offhand material attunement.
+- **Rationale**:
+  - Greatly simplifies item registry and inventory footprint.
+  - Enables flexible resource attunement without creating dozens of separate item classes.
+
+---
+
+## 8. Rejection of Generic RPG Quests & Timers
+- **Date**: 2026-07
+- **Status**: **REJECTED**
+- **Decision**: Do NOT implement quest logs, timed missions, escort tasks, or item hand-ins for Guild contracts.
+- **Rationale**:
+  - The mod's design philosophy is centered around normal Minecraft activities (mining, logging, crafting).
+  - Escort missions and timers are notorious for breaking in multiplayer and frustrating players.
+
+---
+
+## 9. Rejection of World-Wide Scanning for Outposts & Portals
+- **Date**: 2026-07
+- **Status**: **REJECTED**
+- **Decision**: Do NOT scan dimensions or loaded chunk sets on ticks to discover or link structures/crystals.
+- **Rationale**:
+  - Severe performance impact on servers and clients.
+  - Instead, `GuildOutpostGenerator` hooks village chunk load events directly, and crystals use Minecraft's persistent `SavedData`.
+
+---
+
+## 10. Terrestrial Biome Tag Restraint for Structure Placement vs. Runtime Scanning
+- **Date**: 2026-09
+- **Status**: **ACCEPTED**
+- **Decision**: Restrict `crossroaddimension:has_structure/tanuki_village` strictly to terrestrial forest/taiga biomes (`#minecraft:is_forest`, `#minecraft:is_taiga`, cherry grove, bamboo jungle, etc.) and configure `terrain_adaptation: beard_thin` with `use_expansion_hack: true`, rejecting `#minecraft:is_overworld`.
+- **Rationale**:
+  - `#minecraft:is_overworld` includes oceans and aquatic biomes. In ocean biomes, `WORLD_SURFACE_WG` evaluates sea-level water as a non-air surface (Y=63), causing jigsaw structures to float on the water surface.
+  - Relying on native datapack biome tagging avoids expensive runtime chunk/world scans or custom structure placement code, maintaining zero tick overhead and standard vanilla worldgen performance.
