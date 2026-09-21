@@ -138,3 +138,10 @@ This document records the accepted and rejected architectural decisions for the 
 - **Status**: ACCEPTED for the Development prototype.
 - **Decision**: Settlement Foundation is a per-player UUID flag in independent server SavedData. An empty, authenticated request can unlock only the sender's flag; the client displays server-confirmed state. Repeated requests are idempotent.
 - **Scope**: Exactly one free AVAILABLE/UNLOCKED node. No economy or settlement effects. No Guild activation requirement: the external Guild retains all progression ownership described in decision 14.
+
+
+## 16. Settlement MVP as an Explicit Owner-Keyed Roster
+- **Date**: 2026-09-20
+- **Status**: ACCEPTED for the minimal Settlement breakpoint.
+- **Decision**: Foundation gates an independent persistent roster tied to the Crossroad owner's UUID. Capacity starts at a constant 4; resident records contain stable ID, name, and optional role/service text. Explicit server APIs enforce Foundation, uniqueness, and capacity. Debug commands create data only.
+- **Scope**: No entities, world scans, forced chunks, ticking, housing, jobs, production, or recruitment. Guild remains an external organization and Development unlock behavior is unchanged.

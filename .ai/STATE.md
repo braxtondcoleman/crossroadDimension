@@ -1,5 +1,16 @@
 # Project State: Crossroad Dimension
 
+## Current milestone: minimal Settlement roster (2026-09-20)
+- User verified Settlement Foundation server authority, relog/world-reload persistence, and Guild/Realm Travel regressions before this change.
+- Settlement is a major overview branch above Hearth. It is locked until Foundation; the existing server-confirmed unlock immediately enables entry. Its Residents node shows count/capacity, stable IDs, names, optional role/service text, and a useful empty state. Reopen Hearth to refresh after debug changes.
+- SettlementSavedData is independent server-global SavedData under crossroaddimension:settlements. Entries use the Crossroad owner's UUID (the same identity as PocketRealmData.owner), with persisted capacity and an immutable resident list. DEFAULT_RESIDENT_CAPACITY = 4. Empty unlocked settlements initialize lazily on snapshot/registration; existing Foundation saves require no migration.
+- Explicit server-thread SettlementSavedData.register(owner, resident) checks Foundation, duplicate ID, and capacity; remove(owner, id) checks Foundation. Future recruitment can call these APIs without finding entities or loading a realm. No scans, forced chunks, tick loop, NPCs, buildings, jobs, production, or simulation.
+- Operator commands apply to the executing player's settlement: `/crossroads settlement add <id> <name> [role/service text]`, `remove <id>`, and `list`. Debug IDs are internally prefixed debug:; remove only addresses those test records. Example: `/crossroads settlement add mira Mira Test trading service`.
+- Hearth snapshot now includes capacity and resident records (Hearth network v4, matching client/server builds required). Guild, realm travel, crystals/animations, Development unlock semantics, and all source resources remain unchanged.
+- One Gradle build PASSED (including compileJava). Actual roster codec checks passed empty/default state, add/remove, duplicates, full capacity, owner isolation, dirty marking, metadata persistence, removal reload, and reuse of a freed slot. Navigator checks passed Foundation gating/live unlock, roster access, branch isolation, and shuffled node orders.
+- Stop for manual UI, command-permission, Hearth reopen, realm travel, relog/world-reload, removal, and other-branch regressions. Codec checks do not establish in-game disk persistence.
+
+
 ## Current milestone: Development / Settlement Foundation (2026-09-20)
 - Added Development as a third real overview branch, using the existing hierarchy, spatial navigation, detail panel, and camera behavior. Its only progression node is Settlement Foundation: "The Crossroad is developed enough to support permanent residents and services."
 - Foundation has exactly AVAILABLE/UNLOCKED states. Open its details, then press U or click Unlock free [U]. No cost, XP, points, currency, prerequisites, respec, NPC spawning, structures, or service behavior.
@@ -211,6 +222,6 @@
 ---
 
 ## 6. Current Playable Breakpoint
-- Development / Settlement Foundation: build and targeted checks pass; manual testing pending.
-- Open Hearth -> Right to Development -> Enter -> Down to Settlement Foundation -> Enter for details -> U to unlock free.
-- Reopen, travel out/back, then relog and fully reload the world to confirm UNLOCKED persists. Guild and Realm Travel must remain functional.
+- Minimal Settlement roster: single build and targeted checks pass; manual testing pending.
+- From central Hearth: Up -> Enter enters Settlement after Foundation; Up -> Enter opens Residents details.
+- Add/list/remove test records with `/crossroads settlement`; reopen Hearth, travel out/back, relog/reload, and verify removal persistence per TESTING.md.

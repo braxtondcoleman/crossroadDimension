@@ -27,6 +27,18 @@ Always remember: **Never claim something is verified just because it compiles.**
 
 ## 2. In-Game Testing Procedures
 
+### Minimal Settlement MVP (current breakpoint)
+1. With a fresh player, open Hearth: Up selects Settlement. Enter must show the Foundation requirement without entering. `/crossroads settlement add mira Mira Test trading service` must also reject registration before Foundation.
+2. Unlock Foundation through Development. Without reopening, Home -> Up -> Enter should enter Settlement; Up -> Enter opens Residents. Verify 0 / 4 and the empty-state text. Mouse navigation must also work.
+3. As an operator/with cheats, run `/crossroads settlement add mira Mira Test trading service`, then `/crossroads settlement list`. Reopen Hearth and confirm Mira, role/service text, and 1 / 4. No entity should spawn.
+4. Repeat the same ID: reject as duplicate. Add three different test IDs to fill 4 / 4; a fifth must be rejected. Verify a second player's roster remains independent, and a non-operator cannot use these commands.
+5. Leave/re-enter the realm, relog, and save/quit/reload the world (restart a dedicated server). Reopen Hearth: capacity, records, and metadata must persist.
+6. `/crossroads settlement remove mira` removes only that test record. Reopen and verify count/roster; reload again to verify removal persists. Removing an unknown ID must be harmless. Free capacity should accept a replacement record.
+7. Regress Guild, actual Realm Travel, Development, Back/Home, mouse controls, and camera zoom preservation. Do not add recruitment, NPCs, upgrades, or any simulation.
+
+One Gradle build and isolated navigation/persistence checks passed; in-game persistence, permissions, and UI remain pending manual verification. Stop here.
+
+
 ### Development / Settlement Foundation (current breakpoint)
 1. Use matching client/server builds. Open Hearth through your realm crystal (or `/crossroads hearth` for the prototype). From central Hearth press Right, Enter, Down, Enter: Development -> Settlement Foundation -> details.
 2. Confirm AVAILABLE and the stated residents/services meaning. Press U or click Unlock free [U]. Wait for server confirmation: the card/panel must show UNLOCKED and the button becomes inactive. No payment or gameplay effects occur.

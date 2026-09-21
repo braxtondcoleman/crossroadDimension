@@ -13,6 +13,7 @@ public final class CrossroadsCommands {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("crossroads")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
         GuildCommands.register(root);
+        SettlementCommands.register(root);
         root.then(Commands.literal("hearth").executes(context -> {
             com.example.examplemod.hearth.HearthGuildSnapshot.open(context.getSource().getPlayerOrException());
             return 1;

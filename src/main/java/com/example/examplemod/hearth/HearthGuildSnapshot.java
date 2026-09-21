@@ -28,9 +28,10 @@ public final class HearthGuildSnapshot {
                     Identifier.fromNamespaceAndPath(CrossroadDimension.MODID, OpenHearthPayload.TECHNIQUES.get(i)));
             if (enchantments.get(key).map(e -> GuildEnchantmentEligibility.eligibleForTable(player, e)).orElse(false)) mask |= 1 << i;
         }
+        var settlement = com.example.examplemod.settlement.SettlementSavedData.snapshot(player);
         PacketDistributor.sendToPlayer(player, new OpenHearthPayload(data.forestryProgress(), data.miningProgress(),
                 rank(data.forestryProgress(), data.unlockedTechniques().contains("tree_capacitor")),
-                rank(data.miningProgress(), data.unlockedTechniques().contains("vein_miner")), mask, travelMenu, HearthSavedData.get(player).foundationUnlocked(player.getUUID())));
+                rank(data.miningProgress(), data.unlockedTechniques().contains("vein_miner")), mask, travelMenu, HearthSavedData.get(player).foundationUnlocked(player.getUUID()), settlement.capacity(), settlement.residents()));
     }
 
     // Same rank semantics as the existing Guild info command, including the trial unlock gate.

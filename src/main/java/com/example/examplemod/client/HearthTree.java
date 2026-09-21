@@ -17,7 +17,7 @@ final class HearthTree {
     static List<Node> nodes(OpenHearthPayload p) {
         List<Node> nodes = new ArrayList<>();
         nodes.add(node("hearth", "", 0, 0, "HEARTH", "Your progression", Items.CAMPFIRE, true,
-                "Explore Development, view your Guild relationship, or open Realm Travel."));
+                "Explore Development and Settlement, view your Guild relationship, or open Realm Travel."));
         nodes.add(node("guild", "hearth", 0, 90, "GUILD", "Logging / Mining", Items.BOOK, true,
                 "Existing Guild ranks and techniques. Continue training through Contract Desks. Connections show progression order; they do not add prerequisites."));
         nodes.add(node("realm_travel", "hearth", -240, 0, "REALM TRAVEL", "Crossroad crystal", Items.ENDER_PEARL,
@@ -29,6 +29,16 @@ final class HearthTree {
         nodes.add(node("settlement_foundation", "development", 240, 90, "Settlement Foundation", "Free prototype unlock",
                 Items.CAMPFIRE, p.settlementFoundation(),
                 "The Crossroad is developed enough to support permanent residents and services. This prototype records only a progression flag; it does not create residents, buildings, or services."));
+        String count = p.residents().size() + " / " + p.residentCapacity() + " residents";
+        String roster = p.residents().isEmpty()
+                ? "Nobody lives here yet. Your settlement has room for future residents. No residents are simulated or spawned by this roster."
+                : p.residents().stream().map(r -> r.name() + " [" + r.id() + "]"
+                        + (r.service().isBlank() ? "" : "\nRole / service: " + r.service()))
+                        .collect(java.util.stream.Collectors.joining("\n\n"));
+        nodes.add(node("settlement", "hearth", 0, -90, "SETTLEMENT", count, Items.BELL, p.settlementFoundation(),
+                "Your Crossroad's registered residents and capacity. Open Residents to inspect the roster. Records are data only."));
+        nodes.add(node("residents", "settlement", 0, -180, "RESIDENTS", count, Items.WRITABLE_BOOK, true,
+                "Resident count / capacity: " + count + "\n\n" + roster));
         nodes.add(node("logging", "guild", -120, 180, "LOGGING", p.loggingRank() + " / " + p.loggingProgress() + " XP", Items.IRON_AXE, true,
                 "Current rank: " + p.loggingRank() + ". Guild XP: " + p.loggingProgress() + ". Earn progression through Logging contracts and the existing promotion trial."));
         nodes.add(node("mining", "guild", 120, 180, "MINING", p.miningRank() + " / " + p.miningProgress() + " XP", Items.IRON_PICKAXE, true,

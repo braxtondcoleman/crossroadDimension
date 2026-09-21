@@ -7,6 +7,13 @@ New ideas that do not affect the current dependency chain should be recorded her
 
 ## 1. Immediate / Active Priority (Current Milestone)
 
+### Milestone: Minimal Settlement Roster
+- [x] User verified Foundation unlock/persistence and Guild/Realm Travel behavior.
+- [x] Foundation-gated Settlement branch, capacity 4, resident records, and operator add/remove/list commands; single build and targeted checks pass.
+- [ ] Manual roster persistence/removal, capacity, permissions, and other-branch tests per TESTING.md. Stop here.
+- Recruitment, NPC entities, upgrades, and simulation remain deferred.
+
+
 ### Milestone: Development / Settlement Foundation
 - [x] One free, server-owned persistent player flag and Development detail-panel unlock; single build and targeted checks passed.
 - [ ] Manual UI and reopen/travel/relog/world-reload persistence tests per TESTING.md. Stop here.

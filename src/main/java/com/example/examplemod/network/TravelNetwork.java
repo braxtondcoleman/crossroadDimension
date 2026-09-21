@@ -31,8 +31,8 @@ public class TravelNetwork {
         event.registrar(NETWORK_VERSION)
                 .playToServer(GuildDeskActionPayload.TYPE, GuildDeskActionPayload.STREAM_CODEC, TravelNetwork::handleGuildDeskAction)
                 .playToClient(OpenGuildDeskPayload.TYPE, OpenGuildDeskPayload.STREAM_CODEC, TravelNetwork::handleOpenGuildDesk);
-        // Hearth v3 adds the independent Settlement Foundation flag; travel payloads are unchanged.
-        event.registrar("3")
+        // Hearth v4 adds the settlement roster snapshot; travel payloads are unchanged.
+        event.registrar("4")
                 .playToClient(OpenHearthPayload.TYPE, OpenHearthPayload.STREAM_CODEC, (payload, context) ->
                         context.enqueueWork(() -> runClientPayloadHandler("openHearth", OpenHearthPayload.class, payload)))
                 .playToServer(UnlockSettlementFoundationPayload.TYPE, UnlockSettlementFoundationPayload.STREAM_CODEC, (payload, context) -> {

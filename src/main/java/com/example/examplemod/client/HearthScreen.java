@@ -83,11 +83,12 @@ public final class HearthScreen extends Screen {
     public void fitTree() {
         boolean overview = navigation.view() == HearthNavigation.View.OVERVIEW;
         boolean development = navigation.view() == HearthNavigation.View.DEVELOPMENT;
+        boolean settlement = navigation.view() == HearthNavigation.View.SETTLEMENT;
         targetZoom = Math.max(0.20, Math.min(overview ? 0.8 : 1,
-                Math.min((graphRight - 36) / (overview ? 680.0 : development ? 200.0 : 432.0),
-                        (graphBottom - 66) / (overview || development ? 170.0 : 530.0))));
+                Math.min((graphRight - 36) / (overview ? 680.0 : development || settlement ? 200.0 : 432.0),
+                        (graphBottom - 66) / (overview ? 260.0 : development || settlement ? 170.0 : 530.0))));
         targetX = (12 + graphRight) / 2.0 - (development ? 240 * targetZoom : 0);
-        targetY = (44 + graphBottom) / 2.0 - (overview || development ? 45 : 315) * targetZoom;
+        targetY = (44 + graphBottom) / 2.0 - (overview ? 0 : settlement ? -135 : development ? 45 : 315) * targetZoom;
         panning = false;
     }
 
@@ -122,11 +123,18 @@ public final class HearthScreen extends Screen {
 
     public void updateFoundation(boolean unlocked) {
         foundationUnlocked = unlocked;
+        navigation.setSettlementUnlocked(unlocked);
         unlockPending = false;
     }
 
     private boolean unlocked(HearthTree.Node node) {
-        return node.id().equals("settlement_foundation") ? foundationUnlocked : node.unlocked();
+        return node.id().equals("settlement_foundation") || node.id().equals("settlement") ? foundationUnlocked : node.unlocked();
+    }
+
+    private String details(HearthTree.Node node) {
+        if (node.id().equals("settlement") && !foundationUnlocked)
+            return "Unlock Settlement Foundation in Development to access your settlement.";
+        return node.details();
     }
 
     public void back() {
@@ -196,6 +204,7 @@ public final class HearthScreen extends Screen {
         g.text(font, "HEARTH", 14, 10, GOLD);
 
         g.text(font, navigation.view() == HearthNavigation.View.OVERVIEW ? "Overview / Select a branch"
+                : navigation.view() == HearthNavigation.View.SETTLEMENT ? "Hearth > Settlement"
                 : navigation.view() == HearthNavigation.View.DEVELOPMENT ? "Hearth > Development" : "Hearth > Guild", 14, 25, MUTED);
 
         g.fill(12, 43, graphRight, graphBottom, 0xFF161F2A);
@@ -222,15 +231,16 @@ public final class HearthScreen extends Screen {
                         Math.max(parent.x(), node.x()) - CARD_W / 2, node.y() + 1, color);
                 continue;
             }
-            int y1 = parent.y() + CARD_H / 2, y2 = node.y() - CARD_H / 2;
+            int direction = node.y() > parent.y() ? 1 : -1;
+            int y1 = parent.y() + direction * CARD_H / 2, y2 = node.y() - direction * CARD_H / 2;
 
             int middle = (y1 + y2) / 2;
 
-            g.fill(parent.x() - 1, y1, parent.x() + 1, middle + 1, color);
+            g.fill(parent.x() - 1, Math.min(y1, middle), parent.x() + 1, Math.max(y1, middle) + 1, color);
 
             g.fill(Math.min(parent.x(), node.x()) - 1, middle - 1, Math.max(parent.x(), node.x()) + 1, middle + 1, color);
 
-            g.fill(node.x() - 1, middle, node.x() + 1, y2, color);
+            g.fill(node.x() - 1, Math.min(middle, y2), node.x() + 1, Math.max(middle, y2) + 1, color);
 
         }
 
@@ -257,7 +267,7 @@ public final class HearthScreen extends Screen {
 
             g.text(font, node.subtitle(), x + 8, y + 27, MUTED);
 
-            g.text(font, node.id().equals("settlement_foundation") ? (foundationUnlocked ? "UNLOCKED" : "AVAILABLE") : node.parent().isEmpty() || node.id().equals("guild") || node.id().equals("realm_travel") || node.id().equals("development") || node.id().equals("logging") || node.id().equals("mining")
+            g.text(font, node.id().equals("settlement") ? (foundationUnlocked ? "BRANCH" : "LOCKED") : node.id().equals("settlement_foundation") ? (foundationUnlocked ? "UNLOCKED" : "AVAILABLE") : node.parent().isEmpty() || node.id().equals("guild") || node.id().equals("realm_travel") || node.id().equals("development") || node.id().equals("logging") || node.id().equals("mining")
 
                     ? "BRANCH" : unlocked(node) ? "UNLOCKED" : "LOCKED", x + 8, y + 41, unlocked(node) ? GREEN : MUTED);
 
@@ -275,7 +285,7 @@ public final class HearthScreen extends Screen {
 
         if (hover != null && !panning) {
 
-            String text = hover.title() + " - " + hover.subtitle() + "\n" + hover.details();
+            String text = hover.title() + " - " + hover.subtitle() + "\n" + details(hover);
 
             g.setTooltipForNextFrame(font, font.split(Component.literal(text), Math.min(240, width - 24)), mouseX, mouseY);
 
@@ -300,9 +310,9 @@ public final class HearthScreen extends Screen {
                 ? (foundationUnlocked ? "UNLOCKED" : "AVAILABLE") : unlocked(selected) ? "Available" : "Locked";
 
         String text = selected.title() + "\n" + selected.subtitle() + "\n\n"
-                + (navigation.detailsOpen() ? status + "\n" + selected.details()
+                + (navigation.detailsOpen() ? status + "\n" + details(selected)
                     : navigation.view() == HearthNavigation.View.OVERVIEW
-                        ? "Select Guild, Realm Travel, or Development, then press Enter."
+                        ? "Select a branch, then press Enter. Settlement requires Settlement Foundation."
                         : status + "\nPress Enter / Space for details.")
                 + "\n\nArrows / WASD: focus\nEnter / Space: activate\nEsc / Backspace: back\nHome: overview\nF: fit tree\n+ / -: zoom\nPgUp / PgDn: read more"
                 + "\n\nDrag: pan / Scroll: zoom\nClick node: activate\nGuild view only. Reopen Hearth to refresh.";

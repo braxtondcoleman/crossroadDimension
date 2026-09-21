@@ -4,16 +4,20 @@ import java.util.List;
 
 /** Device-independent, client-only hierarchy and spatial focus. No progression writes. */
 final class HearthNavigation {
-    enum View { OVERVIEW, GUILD, DEVELOPMENT }
+    enum View { OVERVIEW, GUILD, DEVELOPMENT, SETTLEMENT }
     private final List<HearthTree.Node> nodes;
     private View view = View.OVERVIEW;
     private HearthTree.Node focused;
     private boolean detailsOpen;
+    private boolean settlementUnlocked;
 
     HearthNavigation(List<HearthTree.Node> nodes) {
         this.nodes = List.copyOf(nodes);
         focused = find("hearth");
+        settlementUnlocked = nodes.stream().anyMatch(n -> n.id().equals("settlement") && n.unlocked());
     }
+
+    void setSettlementUnlocked(boolean unlocked) { settlementUnlocked = unlocked; }
 
     View view() { return view; }
     HearthTree.Node focused() { return focused; }
@@ -21,10 +25,12 @@ final class HearthNavigation {
     boolean visible(HearthTree.Node node) {
         return switch (view) {
             case OVERVIEW -> node.id().equals("hearth") || node.id().equals("guild")
-                    || node.id().equals("realm_travel") || node.id().equals("development");
+                    || node.id().equals("realm_travel") || node.id().equals("development") || node.id().equals("settlement");
+            case SETTLEMENT -> node.id().equals("settlement") || node.id().equals("residents");
             case DEVELOPMENT -> node.id().equals("development") || node.id().equals("settlement_foundation");
             case GUILD -> !node.id().equals("hearth") && !node.id().equals("realm_travel")
-                    && !node.id().equals("development") && !node.id().equals("settlement_foundation");
+                    && !node.id().equals("development") && !node.id().equals("settlement_foundation")
+                    && !node.id().equals("settlement") && !node.id().equals("residents");
         };
     }
 
@@ -40,6 +46,10 @@ final class HearthNavigation {
         if (view == View.OVERVIEW) {
             if (focused.id().equals("guild")) { view = View.GUILD; detailsOpen = false; }
             else if (focused.id().equals("development")) { view = View.DEVELOPMENT; detailsOpen = false; }
+            else if (focused.id().equals("settlement")) {
+                if (settlementUnlocked) { view = View.SETTLEMENT; detailsOpen = false; }
+                else detailsOpen = true;
+            }
             else if (focused.id().equals("realm_travel")) detailsOpen = true;
         } else detailsOpen = true;
     }
@@ -52,7 +62,7 @@ final class HearthNavigation {
     }
 
     void overview() {
-        String branch = view == View.DEVELOPMENT ? "development" : "guild";
+        String branch = view == View.SETTLEMENT ? "settlement" : view == View.DEVELOPMENT ? "development" : "guild";
         view = View.OVERVIEW; focused = find(branch); detailsOpen = false;
     }
 
