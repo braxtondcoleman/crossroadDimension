@@ -16,6 +16,11 @@ final class EncounterSavedData extends SavedData {
     private static final SavedDataType<EncounterSavedData> TYPE = new SavedDataType<>(
             Identifier.fromNamespaceAndPath(CrossroadDimension.MODID, "encounters"),
             () -> new EncounterSavedData(List.of()), CODEC);
+    private static final Map<MinecraftServer, EncounterSavedData> LOADED = new WeakHashMap<>();
+    static EncounterSavedData loaded(MinecraftServer server) { return LOADED.get(server); }
+    private record BlockKey(String dimension, net.minecraft.core.BlockPos position) {}
+    private final Map<BlockKey, UUID> byBlock = new HashMap<>();
+    UUID blockOwner(String dimension, net.minecraft.core.BlockPos pos) { return byBlock.get(new BlockKey(dimension, pos)); }
     private final Map<UUID, EncounterInstance> encounters = new HashMap<>();
     private record ChunkKey(String dimension, int x, int z) {}
     private final Map<ChunkKey, Set<UUID>> byChunk = new HashMap<>();
@@ -29,7 +34,9 @@ final class EncounterSavedData extends SavedData {
     }
     static EncounterSavedData get(MinecraftServer server) {
         if (!server.isSameThread()) throw new IllegalStateException("Encounter mutations require the server thread");
-        return server.getDataStorage().computeIfAbsent(TYPE);
+        var data = server.getDataStorage().computeIfAbsent(TYPE);
+        LOADED.put(server, data);
+        return data;
     }
     List<EncounterInstance> all() { return List.copyOf(encounters.values()); }
     EncounterInstance find(UUID id) { return encounters.get(id); }
@@ -46,10 +53,11 @@ final class EncounterSavedData extends SavedData {
         if (encounters.remove(id) != null) { reindex(); setDirty(); }
     }
     private void reindex() {
-        byChunk.clear(); byEntity.clear();
+        byChunk.clear(); byEntity.clear(); byBlock.clear();
         for (var e : encounters.values()) {
             for (var b : e.blocks()) byChunk.computeIfAbsent(new ChunkKey(e.dimension(),
                     b.position().getX() >> 4, b.position().getZ() >> 4), key -> new HashSet<>()).add(e.id());
+            for (var b : e.blocks()) if (b.ledgerOwned()) byBlock.put(new BlockKey(e.dimension(), b.position()), e.id());
             for (var id : e.entities()) byEntity.put(id, e.id());
         }
     }

@@ -152,3 +152,9 @@ This document records the accepted and rejected architectural decisions for the 
 - COMPLETE/FAIL begin cleanup immediately. Unloaded references persist until their chunk/entity loads; save reload requests cleanup rather than resuming unfinished gameplay. Completed empty ledgers are discarded.
 - Initial temporary-block support is deliberately limited to fresh air placement with a block-entity ownership token. Cleanup checks both token and expected block at the exact position; it does not erase surrounding terrain or same-type replacements. Arbitrary prefab ownership is not implied by this marker API.
 - Explicit ownership transfer removes an entity UUID from the cleanup ledger before future recruitment/movement. No actual recruitment, Tanuki content, rewards, or Settlement registration at this breakpoint.
+
+
+## 18. Temporary Tanuki Hamlet Ownership
+- Debug-only hamlet reuses two small house_4 templates, leaving the natural jigsaw pools and NBT assets unchanged. Containers/embedded entities are omitted; exactly two existing Tanuki are explicitly registered. Supported local clearings are required rather than overwriting/excavating terrain.
+- Ordinary temporary blocks require persisted exact-position ownership plus a block-change hook: block-type replacement relinquishes the claim, including break/rebuild with identical material. State-only interactions remain owned. Cleanup checks the expected block before restoring its saved original state; marker block-entity tokens remain compatible.
+- No simulation, tick loop, chunk loading, random triggering, recruitment, rewards, or settlement coupling at this breakpoint.

@@ -1,5 +1,28 @@
 # Project State: Crossroad Dimension
 
+## Tanuki encounter processor-list fix (2026-09-20)
+- Encounter hut cells now pass through vanilla StructureTemplate.processBlockInfos using the registered crossroaddimension:tanuki_village processor list at each selected hut origin. Raw palette/NBT feeds processors; their output feeds the existing reversible placement snapshot. Yellow-wool markers therefore use the existing JSON air-conversion rule, without duplicating it in Java.
+- Terrain search/foundations, lifecycle/cleanup, natural worldgen, processor JSON, and NBT assets are unchanged. Existing container/marker suppression remains after processing.
+- One Gradle build PASSED including compileJava. STOP for manual normal placement, marker-to-air conversion, and COMPLETE/FAIL terrain-restoration testing; no in-game verification claimed.
+
+## Current milestone: Tanuki encounter terrain adaptation (2026-09-20)
+- Placement-only follow-up to the logically working hamlet. Each rigid house_4 now chooses its own median surface height from all 49 footprint columns; no shared player-height constraint or flat-pad requirement.
+- Bounded search: eight candidate directions at radii 10/20/30/40 (32 candidates; footprints within 45 blocks), loaded chunks plus a one-block margin only. Cached MOTION_BLOCKING_NO_LEAVES height followed by at most 48 foliage-descending reads per column. Stops after two suitable sites. No polling, chunk forcing, or world-scale search.
+- Suitability: maximum six-block surface spread, four-block fill, three-block cut. Accepts the existing soft foliage predicate and an explicit dirt/grass/podzol/rooted-dirt/mud/clay/raw-stone allowlist. Rejects fluids including exposed neighboring fluid boundaries, trunks, crafted blocks, containers/block entities, unbreakable blocks, occupied volumes, and already-owned cells.
+- Fills lower columns with temporary coarse dirt and snapshots the top support layer, preventing permanent shaded-grass loss. Clears only the existing 7x4x7 hut/interior cells where permitted earth/foliage intrudes. Every changed cell uses the existing original BlockState/ownership ledger; COMPLETE/FAIL/recovery restore it unless replaced by a player or another external block-type change. No NBT, natural worldgen, entity behavior, gameplay, or encounter lifecycle changes.
+- Vanilla BlockStates do not reveal whether ordinary dirt/raw stone was player-placed; those allowed materials can be temporarily adapted and restored. Crafted structures and block entities are not eligible.
+- One Gradle build PASSED, including compileJava. STOP for manual normal-jungle placement, independent slope elevations, support/interior usability, restoration, and player-replacement checks. Reliability and visual fit are not verified by compilation.
+
+## Previous milestone: debug Tanuki bamboo hamlet (2026-09-20)
+- User verified the generic lifecycle, reversible foliage placement, replacement safety, and transfer baseline before this breakpoint.
+- `/crossroads encounter tanuki` requires the triggering player in minecraft:bamboo_jungle. It places two copies of the existing small house_4 (7x4x7) and two persistent villager-form Tanuki. Existing complete/fail commands operate on either the marker or hamlet; one debug encounter per owner prevents ambiguity.
+- house_4 is reused without editing NBT or activating it in natural worldgen. Template containers/jigsaws are treated as air, and embedded entities are skipped in favor of two explicitly registered Tanuki. No usable chest, loot, recruitment, rewards, or Settlement integration.
+- Placement checks eight fixed nearby offsets at height offsets 0/-1/+1/-2/+2 (within 17 horizontal blocks). Each hut needs a supported 7x7 footprint, clear/soft-foliage 7x4x7 volume, no intersecting entities, and loaded chunks including a one-block margin. No excavation of solid terrain, supports, world scans, chunk forcing, or new tick loop. If two sites do not fit, it refuses before any changes; try a level clearing.
+- Ordinary prefab blocks/cleared foliage use persisted original BlockStates and exact-position ownership. A LevelChunk block-change mixin relinquishes ownership on external block-type replacement, preserving even break-and-rebuild with the same material. State-only changes retain ownership. Encounter writes suppress neighbor shape/physics updates; cleanup restores originals only while the expected block still occupies an owned cell. Existing marker tokens and old saved records remain compatible.
+- Entity death/discard releases exact UUID claims; unload/dimension change retains them. Loaded owned Tanuki are discarded on complete/fail; unloaded owned entities and blocks clean up on load. World restart retains the existing safe-recovery-to-cleanup policy. No recruitment transfer is exercised by gameplay.
+- One Gradle build PASSED, including compileJava. Source/assets were inspected; in-game hut placement, mixin behavior, spawning, cleanup/restoration, and reload remain unverified. Natural Tanuki worldgen, original NBTs, Tanuki AI, Guild, Hearth, Settlement, and realm/crystal code were not changed.
+- STOP for manual tests below. No further encounter feature is authorized.
+
 ## Current milestone: reversible encounter foliage placement (2026-09-20)
 - User verified the encounter lifecycle in-game. This follow-up changes only encounter marker placement/restoration.
 - Inspected GuildOutpostGenerator and TemplateVoidExcavator: they use template placement/authored excavation, with no reusable soft-only predicate. Neither was changed. Encounter placement uses vanilla canBeReplaced plus LEAVES and bamboo/bamboo-sapling checks; fluids, existing block entities, and ordinary solid terrain/building blocks are rejected.

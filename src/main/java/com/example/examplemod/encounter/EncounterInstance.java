@@ -13,12 +13,13 @@ public record EncounterInstance(UUID id, String type, UUID owner, String dimensi
                                 State state, List<OwnedBlock> blocks, List<UUID> entities) {
     public enum State { DORMANT, ACTIVE, COMPLETED, FAILED, CLEANUP }
     static final Codec<UUID> UUID_CODEC = Codec.STRING.xmap(UUID::fromString, UUID::toString);
-    public record OwnedBlock(BlockPos position, String block, BlockState originalState) {
+    public record OwnedBlock(BlockPos position, String block, BlockState originalState, boolean ledgerOwned) {
         public static final Codec<OwnedBlock> CODEC = RecordCodecBuilder.create(i -> i.group(
                 BlockPos.CODEC.fieldOf("position").forGetter(OwnedBlock::position),
                 Codec.STRING.fieldOf("block").forGetter(OwnedBlock::block),
                 // Existing markers were air-only; preserve their cleanup behavior on old saves.
-                BlockState.CODEC.optionalFieldOf("original_state", Blocks.AIR.defaultBlockState()).forGetter(OwnedBlock::originalState)
+                BlockState.CODEC.optionalFieldOf("original_state", Blocks.AIR.defaultBlockState()).forGetter(OwnedBlock::originalState),
+                Codec.BOOL.optionalFieldOf("ledger_owned", false).forGetter(OwnedBlock::ledgerOwned)
         ).apply(i, OwnedBlock::new));
         public OwnedBlock { position = position.immutable(); }
     }

@@ -4,6 +4,7 @@ import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
@@ -26,6 +27,15 @@ public final class EncounterEvents {
             for (var id : data.inChunk(level.dimension().identifier().toString(), pos.x(), pos.z()))
                 EncounterManager.cleanup(server, id);
         }));
+    }
+    @SubscribeEvent
+    public void entityRemoved(EntityLeaveLevelEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        var reason = event.getEntity().getRemovalReason();
+        if (reason == null || !reason.shouldDestroy()) return; // Unloading and dimension travel retain ownership.
+        var data = EncounterSavedData.get(level.getServer());
+        var id = data.entityOwner(event.getEntity().getUUID());
+        if (id != null) EncounterManager.transferEntity(level.getServer(), id, event.getEntity().getUUID());
     }
     @SubscribeEvent
     public void entityJoined(EntityJoinLevelEvent event) {

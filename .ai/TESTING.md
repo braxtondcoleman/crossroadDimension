@@ -27,7 +27,29 @@ Always remember: **Never claim something is verified just because it compiles.**
 
 ## 2. In-Game Testing Procedures
 
-### Reversible encounter foliage placement (current breakpoint)
+### Tanuki encounter processor-list fix
+- One Gradle build passed, including compileJava. Spawn a new encounter with `/crossroads encounter tanuki`; huts should place normally, with no visible yellow wool and air at its marker positions. Run COMPLETE and repeat with FAIL; confirm original terrain/foliage restores and player replacements survive. Existing active encounters are not retroactively processed.
+
+### Tanuki terrain adaptation (current breakpoint)
+- One Gradle build passed, including compileJava; in-game behavior remains pending.
+1. Run `/crossroads encounter tanuki` at several ordinary bamboo-jungle sites, including modest slopes. Huts should choose independent local elevations and remain rigid, with supported floors and usable interiors. Search uses loaded sites within 45 blocks; failure must leave the world untouched.
+2. Check coarse-dirt support under low sides and clearing on uphill sides. No floating huts, extreme cuts, or excavation beyond each hut footprint; water/cliffs/containers/crafted obstructions should be rejected.
+3. Complete, then repeat with fail. Verify original terrain and foliage (including block-state properties) return at the foundation and interior cells. Nearby terrain and unrelated entities must survive.
+4. Replace foundation/interior/hut cells manually, including break-and-rebuild with the same material. COMPLETE/FAIL must preserve replacements.
+5. Repeat cleanup after unloading the huts and after a save/reload. Check the original debug marker still refuses solid terrain. Natural Tanuki villages and all other gameplay should remain unchanged.
+- Stop after manual results; no recruitment, rewards, random triggering, or Settlement integration.
+
+### Tanuki bamboo hamlet (previous breakpoint)
+- One Gradle build passed (including compileJava). All gameplay checks below remain pending.
+1. As an operator in bamboo_jungle, stand in a roughly level clearing and run `/crossroads encounter tanuki`. Expect two existing small bamboo huts and two villager-form Tanuki. The command checks nearby loaded sites only; rejection should leave the world untouched. Outside bamboo_jungle it must refuse.
+2. Put unrelated blocks/entities nearby, then `/crossroads encounter complete`. Only owned Tanuki and unmodified hamlet cells should disappear; replaced foliage should return. Repeat using `/crossroads encounter fail` for immediate loaded cleanup.
+3. Break a hut block and replace it with another material; also break/rebuild a second cell using its original material. Both player replacements must survive cleanup. Place a block in a cleared interior foliage cell and confirm cleanup preserves it too.
+4. Verify leaves/tall grass/bamboo/snow properties restore at unmodified cells. Solid terrain, existing containers, and unrelated nearby entities must remain untouched. Hut chest/jigsaw cells are intentionally empty; no template entities should duplicate the two Tanuki.
+5. Leave until the hamlet unloads, complete/fail, then return: pending content should clean without forced chunks. Save/reload an active hamlet and verify recovery cleanup. Kill an owned Tanuki before completion and confirm it does not leave a permanently pending encounter.
+6. Recheck the generic marker start/complete/fail and same-material replacement protection. Confirm natural Tanuki villages, Hearth/Guild/Settlement, and realm/crystal behavior still work. Non-operators must be denied; operators must only finish their own encounter.
+- Stop and report placement/visual/cleanup failures. Do not add recruitment, rewards, random triggers, or Settlement integration.
+
+### Reversible encounter foliage placement (previous verified breakpoint)
 - compileJava/build tasks passed in one Gradle invocation. Supplemental standalone foliage/BlockState checks could not initialize without the FML game loader; runtime checks below remain pending.
 1. Face tall grass two blocks ahead and run `/crossroads encounter start`; marker replaces the targeted foliage. Complete, then repeat with fail: original foliage should return, including its block-state properties.
 2. Repeat with leaves, bamboo, flowers/ferns/vines, and snow layers. Confirm nearby foliage is preserved and original snow layer count returns.

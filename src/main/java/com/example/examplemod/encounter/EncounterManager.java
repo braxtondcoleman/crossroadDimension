@@ -20,6 +20,7 @@ public final class EncounterManager {
     // Sync the inert marker without neighbor physics or queries into adjacent unloaded chunks.
     private static final int MARKER_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     private static final String BLOCK_OWNER = "crossroaddimension:encounter_owner";
+    private static final ThreadLocal<Boolean> OWN_WRITE = ThreadLocal.withInitial(() -> false);
     public static final String DEBUG_TYPE = "crossroaddimension:debug_marker";
     private EncounterManager() {}
 
@@ -56,7 +57,7 @@ public final class EncounterManager {
         BlockState original = level.getBlockState(pos);
         if (!canReplaceTemporary(original) || level.getBlockEntity(pos) != null) return false;
         var blocks = new ArrayList<>(e.blocks());
-        var ref = new EncounterInstance.OwnedBlock(pos, BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString(), original);
+        var ref = new EncounterInstance.OwnedBlock(pos, BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString(), original, false);
         blocks.add(ref);
         data.put(e.ownership(blocks, e.entities())); // Record intent before touching the world.
         if (!level.setBlock(pos, state, MARKER_FLAGS)) {
@@ -110,7 +111,7 @@ public final class EncounterManager {
     }
     public static UUID debugFor(MinecraftServer server, UUID owner) {
         return EncounterSavedData.get(server).all().stream()
-                .filter(e -> e.owner().equals(owner) && e.type().equals(DEBUG_TYPE)).map(EncounterInstance::id).findFirst().orElse(null);
+                .filter(e -> e.owner().equals(owner) && (e.type().equals(DEBUG_TYPE) || e.type().equals(TanukiEncounter.TYPE))).map(EncounterInstance::id).findFirst().orElse(null);
     }
     static void cleanup(MinecraftServer server, UUID id) {
         var data = EncounterSavedData.get(server);
@@ -125,9 +126,9 @@ public final class EncounterManager {
             }
             var be = level.getBlockEntity(pos);
             // Replacement, even by the same block type, has no matching ownership token.
-            if (be != null && be.getPersistentData().getString(BLOCK_OWNER).orElse("").equals(id.toString())
+            if ((block.ledgerOwned() || be != null && be.getPersistentData().getString(BLOCK_OWNER).orElse("").equals(id.toString()))
                     && BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).toString().equals(block.block())) {
-                if (!level.setBlock(pos, block.originalState(), MARKER_FLAGS)) pending.add(block);
+                if (!writeOwned(level, pos, block.originalState())) pending.add(block);
             }
         }
         var remaining = new ArrayList<UUID>();
@@ -143,6 +144,46 @@ public final class EncounterManager {
         }
         data.put(e.ownership(pending, remaining));
         retireIfEmpty(data, id);
+    }
+    /** Successful external block replacement relinquishes only this exact cell, never neighboring content. */
+    public static void blockChanged(ServerLevel level, BlockPos pos, BlockState before, BlockState after) {
+        if (OWN_WRITE.get() || before.getBlock() == after.getBlock() || !level.getServer().isSameThread()) return;
+        var data = EncounterSavedData.loaded(level.getServer());
+        if (data == null) return;
+        var id = data.blockOwner(level.dimension().identifier().toString(), pos);
+        if (id == null) return;
+        var e = data.find(id);
+        data.put(e.ownership(e.blocks().stream().filter(b -> !b.position().equals(pos)).toList(), e.entities()));
+        retireIfEmpty(data, id);
+    }
+    private static boolean writeOwned(ServerLevel level, BlockPos pos, BlockState state) {
+        boolean previous = OWN_WRITE.get();
+        OWN_WRITE.set(true);
+        try { return level.setBlock(pos, state, MARKER_FLAGS); }
+        finally { OWN_WRITE.set(previous); }
+    }
+    /** Bounded, preflighted prefab cells. All originals are recorded before the first write. */
+    static void placePrefab(ServerLevel level, UUID id, Map<BlockPos, BlockState> plan) {
+        var data = EncounterSavedData.get(level.getServer());
+        var e = requireOpen(data, id);
+        var refs = new ArrayList<>(e.blocks());
+        for (var cell : plan.entrySet()) {
+            var pos = cell.getKey();
+            if (level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null
+                    || !(e.type().equals(TanukiEncounter.TYPE) ? TanukiEncounter.canAdaptTerrain(level.getBlockState(pos))
+                        : canReplaceTemporary(level.getBlockState(pos))) || level.getBlockEntity(pos) != null
+                    || level.getBlockState(pos).getDestroySpeed(level, pos) < 0
+                    || data.blockOwner(level.dimension().identifier().toString(), pos) != null)
+                throw new IllegalStateException("Hamlet site changed; no terrain was overwritten.");
+            var original = level.getBlockState(pos);
+            if (original != cell.getValue()) refs.add(new EncounterInstance.OwnedBlock(pos,
+                    BuiltInRegistries.BLOCK.getKey(cell.getValue().getBlock()).toString(), original, true));
+        }
+        data.put(e.ownership(refs, e.entities()));
+        for (var cell : plan.entrySet()) {
+            if (level.getBlockState(cell.getKey()) != cell.getValue() && !writeOwned(level, cell.getKey(), cell.getValue()))
+                throw new IllegalStateException("Hamlet placement failed; owned content is being restored.");
+        }
     }
     private static void retireIfEmpty(EncounterSavedData data, UUID id) {
         var e = data.find(id);
