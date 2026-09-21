@@ -1,5 +1,15 @@
 # Project State: Crossroad Dimension
 
+## Current milestone: Development / Settlement Foundation (2026-09-20)
+- Added Development as a third real overview branch, using the existing hierarchy, spatial navigation, detail panel, and camera behavior. Its only progression node is Settlement Foundation: "The Crossroad is developed enough to support permanent residents and services."
+- Foundation has exactly AVAILABLE/UNLOCKED states. Open its details, then press U or click Unlock free [U]. No cost, XP, points, currency, prerequisites, respec, NPC spawning, structures, or service behavior.
+- New HearthSavedData follows the existing server-global SavedData pattern, keyed by player UUID, with only a settlement_foundation set under crossroaddimension:hearth_progression. It is independent of Guild and realm saves and marks dirty only on the first unlock.
+- The empty client request supplies no target UUID or state. The server unlocks only the sending player's flag, idempotently, and replies with authoritative state. UI does not unlock optimistically. Opening Hearth always reads persisted server state. No tick polling; debug entry also supports the free prototype unlock.
+- Hearth network version is now 3; use matching client/server builds. Existing realm travel payloads, screen, handlers, crystal code/animations, Guild progression, and resources remain unchanged.
+- One Gradle build invocation PASSED (including compileJava). A temporary harness using the actual SavedData codec passed default state, player isolation, dirty marking, repeated unlock, and encode/decode reload checks. Actual navigator checks passed Development traversal, branch isolation, Back behavior, and shuffled node orders. No source resources changed.
+- Manual tests pending: detail panel and unlock input, reopen, realm leave/reentry, relog/full world reload, Guild/Realm Travel regressions. Codec verification does not establish in-game disk persistence. Stop here.
+
+
 ## Design constraint: independent external Guild (2026-09-20)
 - The Guild remains independent of the player's Crossroad realm and Hearth. Guild systems own contracts, reputation, ranks, promotions, techniques, and enchantment progression.
 - Hearth displays the player's Guild relationship/status; it does not own or replace progression. No second Hearth activation gate for Guild techniques unless intentionally revisited (DECISIONS.md, decision 14).
@@ -201,6 +211,6 @@
 ---
 
 ## 6. Current Playable Breakpoint
-- Crystal/Hearth integration: compile/build and navigation checks pass; awaiting manual testing.
-- Interact with your realm-side crystal, select Guild or Realm Travel, test Back-to-Hearth, then actual travel and animation regression per TESTING.md.
-- Build artifact: `build/libs/crossroaddimension-0.0.1.jar`.
+- Development / Settlement Foundation: build and targeted checks pass; manual testing pending.
+- Open Hearth -> Right to Development -> Enter -> Down to Settlement Foundation -> Enter for details -> U to unlock free.
+- Reopen, travel out/back, then relog and fully reload the world to confirm UNLOCKED persists. Guild and Realm Travel must remain functional.

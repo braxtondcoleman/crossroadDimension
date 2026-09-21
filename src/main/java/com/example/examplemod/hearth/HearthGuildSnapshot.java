@@ -30,7 +30,7 @@ public final class HearthGuildSnapshot {
         }
         PacketDistributor.sendToPlayer(player, new OpenHearthPayload(data.forestryProgress(), data.miningProgress(),
                 rank(data.forestryProgress(), data.unlockedTechniques().contains("tree_capacitor")),
-                rank(data.miningProgress(), data.unlockedTechniques().contains("vein_miner")), mask, travelMenu));
+                rank(data.miningProgress(), data.unlockedTechniques().contains("vein_miner")), mask, travelMenu, HearthSavedData.get(player).foundationUnlocked(player.getUUID())));
     }
 
     // Same rank semantics as the existing Guild info command, including the trial unlock gate.

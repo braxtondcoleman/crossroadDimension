@@ -31,10 +31,20 @@ public class TravelNetwork {
         event.registrar(NETWORK_VERSION)
                 .playToServer(GuildDeskActionPayload.TYPE, GuildDeskActionPayload.STREAM_CODEC, TravelNetwork::handleGuildDeskAction)
                 .playToClient(OpenGuildDeskPayload.TYPE, OpenGuildDeskPayload.STREAM_CODEC, TravelNetwork::handleOpenGuildDesk);
-        // Hearth v2 carries the existing optional crystal menu; other travel payloads are unchanged.
-        event.registrar("2")
+        // Hearth v3 adds the independent Settlement Foundation flag; travel payloads are unchanged.
+        event.registrar("3")
                 .playToClient(OpenHearthPayload.TYPE, OpenHearthPayload.STREAM_CODEC, (payload, context) ->
-                        context.enqueueWork(() -> runClientPayloadHandler("openHearth", OpenHearthPayload.class, payload)));
+                        context.enqueueWork(() -> runClientPayloadHandler("openHearth", OpenHearthPayload.class, payload)))
+                .playToServer(UnlockSettlementFoundationPayload.TYPE, UnlockSettlementFoundationPayload.STREAM_CODEC, (payload, context) -> {
+                    if (context.player() instanceof ServerPlayer player) context.enqueueWork(() -> {
+                        var data = com.example.examplemod.hearth.HearthSavedData.get(player);
+                        data.unlockFoundation(player.getUUID());
+                        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
+                                new SettlementFoundationStatePayload(data.foundationUnlocked(player.getUUID())));
+                    });
+                })
+                .playToClient(SettlementFoundationStatePayload.TYPE, SettlementFoundationStatePayload.STREAM_CODEC, (payload, context) ->
+                        context.enqueueWork(() -> runClientPayloadHandler("settlementFoundationState", SettlementFoundationStatePayload.class, payload)));
     }
 
     private static void handleCannonFire(CannonFirePayload payload, IPayloadContext context) {

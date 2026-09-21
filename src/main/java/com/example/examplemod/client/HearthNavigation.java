@@ -4,7 +4,7 @@ import java.util.List;
 
 /** Device-independent, client-only hierarchy and spatial focus. No progression writes. */
 final class HearthNavigation {
-    enum View { OVERVIEW, GUILD }
+    enum View { OVERVIEW, GUILD, DEVELOPMENT }
     private final List<HearthTree.Node> nodes;
     private View view = View.OVERVIEW;
     private HearthTree.Node focused;
@@ -19,9 +19,13 @@ final class HearthNavigation {
     HearthTree.Node focused() { return focused; }
     boolean detailsOpen() { return detailsOpen; }
     boolean visible(HearthTree.Node node) {
-        return view == View.OVERVIEW
-                ? node.id().equals("hearth") || node.id().equals("guild") || node.id().equals("realm_travel")
-                : !node.id().equals("hearth") && !node.id().equals("realm_travel");
+        return switch (view) {
+            case OVERVIEW -> node.id().equals("hearth") || node.id().equals("guild")
+                    || node.id().equals("realm_travel") || node.id().equals("development");
+            case DEVELOPMENT -> node.id().equals("development") || node.id().equals("settlement_foundation");
+            case GUILD -> !node.id().equals("hearth") && !node.id().equals("realm_travel")
+                    && !node.id().equals("development") && !node.id().equals("settlement_foundation");
+        };
     }
 
     boolean focus(String id) {
@@ -35,6 +39,7 @@ final class HearthNavigation {
     void activate() {
         if (view == View.OVERVIEW) {
             if (focused.id().equals("guild")) { view = View.GUILD; detailsOpen = false; }
+            else if (focused.id().equals("development")) { view = View.DEVELOPMENT; detailsOpen = false; }
             else if (focused.id().equals("realm_travel")) detailsOpen = true;
         } else detailsOpen = true;
     }
@@ -42,11 +47,14 @@ final class HearthNavigation {
     /** True when Back at the outermost level should close the screen. */
     boolean back() {
         if (detailsOpen) { detailsOpen = false; return false; }
-        if (view == View.GUILD) { overview(); return false; }
+        if (view != View.OVERVIEW) { overview(); return false; }
         return true;
     }
 
-    void overview() { view = View.OVERVIEW; focused = find("guild"); detailsOpen = false; }
+    void overview() {
+        String branch = view == View.DEVELOPMENT ? "development" : "guild";
+        view = View.OVERVIEW; focused = find(branch); detailsOpen = false;
+    }
 
     boolean move(int dx, int dy) {
         if (Math.abs(dx) + Math.abs(dy) != 1) return false;

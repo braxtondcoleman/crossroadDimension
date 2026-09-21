@@ -131,3 +131,10 @@ This document records the accepted and rejected architectural decisions for the 
 - **Decision**: The Guild is an external world organization, independent of the player's Crossroad realm and Hearth. Contracts, reputation, ranks, promotions, techniques, and enchantment progression remain Guild-owned systems.
 - **Hearth boundary**: Hearth may display the player's Guild relationship/status; it does not currently own or replace Guild progression. Do not add a second Hearth activation requirement to Guild techniques unless this design is intentionally revisited.
 - **Rationale**: Convenient access and status display do not transfer progression ownership to Hearth. Future settlement access to Guild services must retain the Guild's external identity and authority.
+
+
+## 15. First Hearth-Owned Progression: One Free Flag
+- **Date**: 2026-09-20
+- **Status**: ACCEPTED for the Development prototype.
+- **Decision**: Settlement Foundation is a per-player UUID flag in independent server SavedData. An empty, authenticated request can unlock only the sender's flag; the client displays server-confirmed state. Repeated requests are idempotent.
+- **Scope**: Exactly one free AVAILABLE/UNLOCKED node. No economy or settlement effects. No Guild activation requirement: the external Guild retains all progression ownership described in decision 14.

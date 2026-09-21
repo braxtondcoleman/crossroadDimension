@@ -18,7 +18,7 @@ import net.minecraft.network.chat.Component;
 
 import net.minecraft.util.Mth;
 
-/** Small graph viewport: all interaction is local and never sends progression actions. */
+/** Client graph navigation; the single free Development unlock is confirmed by the server. */
 
 public final class HearthScreen extends Screen {
 
@@ -29,6 +29,8 @@ public final class HearthScreen extends Screen {
     private final List<HearthTree.Node> nodes;
 
     private final HearthNavigation navigation;
+    private boolean foundationUnlocked, unlockPending;
+    private Button unlockButton;
     // Opaque handoff to the existing travel UI; Hearth does not interpret realm state.
     private final java.util.Optional<com.example.examplemod.network.OpenCrystalMenuPayload> travelMenu;
 
@@ -50,6 +52,7 @@ public final class HearthScreen extends Screen {
 
         nodes = HearthTree.nodes(snapshot);
         travelMenu = snapshot.travelMenu();
+        foundationUnlocked = snapshot.settlementFoundation();
 
         navigation = new HearthNavigation(nodes);
 
@@ -68,6 +71,9 @@ public final class HearthScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Overview"), b -> overview()).bounds(82, height - 26, 70, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Back"), b -> back()).bounds(width - 66, height - 26, 54, 20).build());
 
+        unlockButton = addRenderableWidget(Button.builder(Component.literal("Unlock free [U]"), b -> unlockFoundation())
+                .bounds(panelLeft + 8, graphBottom - 24, width - panelLeft - 26, 20).build());
+        unlockButton.visible = false;
         fitTree();
         if (!initialized) { panX = targetX; panY = targetY; zoom = targetZoom; initialized = true; }
         lastFrame = System.nanoTime();
@@ -76,11 +82,12 @@ public final class HearthScreen extends Screen {
 
     public void fitTree() {
         boolean overview = navigation.view() == HearthNavigation.View.OVERVIEW;
-        targetZoom = Math.max(0.25, Math.min(overview ? 0.8 : 1,
-                Math.min((graphRight - 36) / (overview ? 440.0 : 432.0),
-                        (graphBottom - 66) / (overview ? 170.0 : 530.0))));
-        targetX = (12 + graphRight) / 2.0 + (overview ? 120 * targetZoom : 0);
-        targetY = (44 + graphBottom) / 2.0 - (overview ? 45 : 315) * targetZoom;
+        boolean development = navigation.view() == HearthNavigation.View.DEVELOPMENT;
+        targetZoom = Math.max(0.20, Math.min(overview ? 0.8 : 1,
+                Math.min((graphRight - 36) / (overview ? 680.0 : development ? 200.0 : 432.0),
+                        (graphBottom - 66) / (overview || development ? 170.0 : 530.0))));
+        targetX = (12 + graphRight) / 2.0 - (development ? 240 * targetZoom : 0);
+        targetY = (44 + graphBottom) / 2.0 - (overview || development ? 45 : 315) * targetZoom;
         panning = false;
     }
 
@@ -99,6 +106,27 @@ public final class HearthScreen extends Screen {
         navigation.activate();
         detailScroll = 0;
         if (oldView != navigation.view()) focusBranch();
+    }
+
+    private boolean foundationDetails() {
+        return navigation.detailsOpen() && navigation.focused().id().equals("settlement_foundation");
+    }
+
+    /** Shared keyboard/button action. No optimistic unlock or client-supplied progression state. */
+    public void unlockFoundation() {
+        if (!foundationDetails() || foundationUnlocked || unlockPending) return;
+        unlockPending = true;
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(
+                new com.example.examplemod.network.UnlockSettlementFoundationPayload());
+    }
+
+    public void updateFoundation(boolean unlocked) {
+        foundationUnlocked = unlocked;
+        unlockPending = false;
+    }
+
+    private boolean unlocked(HearthTree.Node node) {
+        return node.id().equals("settlement_foundation") ? foundationUnlocked : node.unlocked();
     }
 
     public void back() {
@@ -141,7 +169,7 @@ public final class HearthScreen extends Screen {
     }
 
     private void zoomAt(double steps, double x, double y) {
-        double next = Mth.clamp(zoom * Math.pow(1.15, steps), 0.25, 2.0);
+        double next = Mth.clamp(zoom * Math.pow(1.15, steps), 0.20, 2.0);
         panX = x - (x - panX) * next / zoom;
         panY = y - (y - panY) * next / zoom;
         zoom = next;
@@ -167,7 +195,8 @@ public final class HearthScreen extends Screen {
 
         g.text(font, "HEARTH", 14, 10, GOLD);
 
-        g.text(font, navigation.view() == HearthNavigation.View.OVERVIEW ? "Overview / Select a branch" : "Hearth > Guild", 14, 25, MUTED);
+        g.text(font, navigation.view() == HearthNavigation.View.OVERVIEW ? "Overview / Select a branch"
+                : navigation.view() == HearthNavigation.View.DEVELOPMENT ? "Hearth > Development" : "Hearth > Guild", 14, 25, MUTED);
 
         g.fill(12, 43, graphRight, graphBottom, 0xFF161F2A);
 
@@ -186,7 +215,7 @@ public final class HearthScreen extends Screen {
             var parent = nodes.stream().filter(n -> n.id().equals(node.parent())).findFirst().orElseThrow();
 
             if (!navigation.visible(parent)) continue;
-            int color = node.unlocked() ? 0xFF568C77 : 0xFF465264;
+            int color = unlocked(node) ? 0xFF568C77 : 0xFF465264;
 
             if (parent.y() == node.y()) {
                 g.fill(Math.min(parent.x(), node.x()) + CARD_W / 2, node.y() - 1,
@@ -212,7 +241,7 @@ public final class HearthScreen extends Screen {
             if (!navigation.visible(node)) continue;
             int x = node.x() - CARD_W / 2, y = node.y() - CARD_H / 2;
 
-            int edge = node == navigation.focused() ? GOLD : node == hover ? 0xFFDCE6F2 : node.unlocked() ? GREEN : 0xFF637086;
+            int edge = node == navigation.focused() ? GOLD : node == hover ? 0xFFDCE6F2 : unlocked(node) ? GREEN : 0xFF637086;
 
             if (node == navigation.focused()) {
                 g.fill(x - 4, y - 4, x + CARD_W + 4, y + CARD_H + 4, GOLD);
@@ -220,17 +249,17 @@ public final class HearthScreen extends Screen {
             }
             g.fill(x - 1, y - 1, x + CARD_W + 1, y + CARD_H + 1, edge);
 
-            g.fill(x + 1, y + 1, x + CARD_W - 1, y + CARD_H - 1, node.unlocked() ? 0xFF203A37 : 0xFF222B39);
+            g.fill(x + 1, y + 1, x + CARD_W - 1, y + CARD_H - 1, unlocked(node) ? 0xFF203A37 : 0xFF222B39);
 
             g.item(node.icon(), x + 8, y + 9);
 
-            g.text(font, node.title(), x + 30, y + 9, node.unlocked() ? 0xFFF0E8D6 : 0xFFB6BECC);
+            g.text(font, node.title(), x + 30, y + 9, unlocked(node) ? 0xFFF0E8D6 : 0xFFB6BECC);
 
             g.text(font, node.subtitle(), x + 8, y + 27, MUTED);
 
-            g.text(font, node.parent().isEmpty() || node.id().equals("guild") || node.id().equals("realm_travel") || node.id().equals("logging") || node.id().equals("mining")
+            g.text(font, node.id().equals("settlement_foundation") ? (foundationUnlocked ? "UNLOCKED" : "AVAILABLE") : node.parent().isEmpty() || node.id().equals("guild") || node.id().equals("realm_travel") || node.id().equals("development") || node.id().equals("logging") || node.id().equals("mining")
 
-                    ? "BRANCH" : node.unlocked() ? "UNLOCKED" : "LOCKED", x + 8, y + 41, node.unlocked() ? GREEN : MUTED);
+                    ? "BRANCH" : unlocked(node) ? "UNLOCKED" : "LOCKED", x + 8, y + 41, unlocked(node) ? GREEN : MUTED);
 
         }
 
@@ -260,22 +289,27 @@ public final class HearthScreen extends Screen {
 
         g.fill(panelLeft, 43, right, graphBottom, 0xFF1D2734);
 
-        g.enableScissor(panelLeft, 44, right, graphBottom);
+        unlockButton.visible = foundationDetails();
+        unlockButton.active = !foundationUnlocked && !unlockPending;
+        unlockButton.setMessage(Component.literal(foundationUnlocked ? "UNLOCKED" : "Unlock free [U]"));
+        int detailBottom = foundationDetails() ? graphBottom - 30 : graphBottom;
+        g.enableScissor(panelLeft, 44, right, detailBottom);
 
         var selected = navigation.focused();
-        String status = selected.unlocked() ? "Available" : "Locked";
+        String status = selected.id().equals("settlement_foundation")
+                ? (foundationUnlocked ? "UNLOCKED" : "AVAILABLE") : unlocked(selected) ? "Available" : "Locked";
 
         String text = selected.title() + "\n" + selected.subtitle() + "\n\n"
                 + (navigation.detailsOpen() ? status + "\n" + selected.details()
                     : navigation.view() == HearthNavigation.View.OVERVIEW
-                        ? "Select Guild or Realm Travel, then press Enter."
+                        ? "Select Guild, Realm Travel, or Development, then press Enter."
                         : status + "\nPress Enter / Space for details.")
                 + "\n\nArrows / WASD: focus\nEnter / Space: activate\nEsc / Backspace: back\nHome: overview\nF: fit tree\n+ / -: zoom\nPgUp / PgDn: read more"
                 + "\n\nDrag: pan / Scroll: zoom\nClick node: activate\nGuild view only. Reopen Hearth to refresh.";
 
         var lines = font.split(Component.literal(text), textWidth);
 
-        int maxScroll = Math.max(0, lines.size() * 11 - (graphBottom - 63));
+        int maxScroll = Math.max(0, lines.size() * 11 - (detailBottom - 63));
 
         detailScroll = Mth.clamp(detailScroll, 0, maxScroll);
 
@@ -386,6 +420,7 @@ public final class HearthScreen extends Screen {
             case GLFW.GLFW_KEY_ESCAPE, GLFW.GLFW_KEY_BACKSPACE -> back();
             case GLFW.GLFW_KEY_HOME -> overview();
             case GLFW.GLFW_KEY_F -> fitTree();
+            case GLFW.GLFW_KEY_U -> unlockFoundation();
             case GLFW.GLFW_KEY_EQUAL, GLFW.GLFW_KEY_KP_ADD -> zoomBy(1);
             case GLFW.GLFW_KEY_MINUS, GLFW.GLFW_KEY_KP_SUBTRACT -> zoomBy(-1);
             case GLFW.GLFW_KEY_PAGE_UP -> scrollDetails(-66);

@@ -17,13 +17,18 @@ final class HearthTree {
     static List<Node> nodes(OpenHearthPayload p) {
         List<Node> nodes = new ArrayList<>();
         nodes.add(node("hearth", "", 0, 0, "HEARTH", "Your progression", Items.CAMPFIRE, true,
-                "Explore your Guild progression or open Realm Travel. Progression is view-only."));
+                "Explore Development, view your Guild relationship, or open Realm Travel."));
         nodes.add(node("guild", "hearth", 0, 90, "GUILD", "Logging / Mining", Items.BOOK, true,
                 "Existing Guild ranks and techniques. Continue training through Contract Desks. Connections show progression order; they do not add prerequisites."));
         nodes.add(node("realm_travel", "hearth", -240, 0, "REALM TRAVEL", "Crossroad crystal", Items.ENDER_PEARL,
                 p.travelMenu().isPresent(), p.travelMenu().isPresent()
                         ? "Open the existing realm travel menu for this crystal. Back returns to Hearth."
                         : "Interact with your crystal inside your personal Crossroad realm to access travel. The debug Hearth has no linked crystal."));
+        nodes.add(node("development", "hearth", 240, 0, "DEVELOPMENT", "Your Crossroad", Items.BRICKS, true,
+                "Develop your Crossroad independently of the external Guild."));
+        nodes.add(node("settlement_foundation", "development", 240, 90, "Settlement Foundation", "Free prototype unlock",
+                Items.CAMPFIRE, p.settlementFoundation(),
+                "The Crossroad is developed enough to support permanent residents and services. This prototype records only a progression flag; it does not create residents, buildings, or services."));
         nodes.add(node("logging", "guild", -120, 180, "LOGGING", p.loggingRank() + " / " + p.loggingProgress() + " XP", Items.IRON_AXE, true,
                 "Current rank: " + p.loggingRank() + ". Guild XP: " + p.loggingProgress() + ". Earn progression through Logging contracts and the existing promotion trial."));
         nodes.add(node("mining", "guild", 120, 180, "MINING", p.miningRank() + " / " + p.miningProgress() + " XP", Items.IRON_PICKAXE, true,

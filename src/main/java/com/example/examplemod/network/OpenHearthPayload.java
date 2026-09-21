@@ -7,9 +7,9 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import java.util.Optional;
 
-/** Read-only, server-evaluated Guild snapshot, sent only when the Hearth opens. */
+/** Server snapshot of Guild display data, travel context, and Hearth progression. */
 public record OpenHearthPayload(int loggingProgress, int miningProgress, String loggingRank,
-                               String miningRank, int eligibleTechniques, Optional<OpenCrystalMenuPayload> travelMenu) implements CustomPacketPayload {
+                               String miningRank, int eligibleTechniques, Optional<OpenCrystalMenuPayload> travelMenu, boolean settlementFoundation) implements CustomPacketPayload {
     // Stable bit positions for the server snapshot and client graph.
     public static final java.util.List<String> TECHNIQUES = java.util.List.of("tree_feller", "woodsman", "canopy", "forests_grace",
             "vein_miner_i", "tunneller", "vein_miner_ii", "rift_breaker");
@@ -18,9 +18,10 @@ public record OpenHearthPayload(int loggingProgress, int miningProgress, String 
             (b, p) -> { b.writeVarInt(p.loggingProgress); b.writeVarInt(p.miningProgress);
                 b.writeUtf(p.loggingRank, 32); b.writeUtf(p.miningRank, 32); b.writeVarInt(p.eligibleTechniques);
                 b.writeBoolean(p.travelMenu.isPresent());
-                p.travelMenu.ifPresent(menu -> OpenCrystalMenuPayload.STREAM_CODEC.encode(b, menu)); },
+                p.travelMenu.ifPresent(menu -> OpenCrystalMenuPayload.STREAM_CODEC.encode(b, menu));
+                b.writeBoolean(p.settlementFoundation); },
             b -> new OpenHearthPayload(b.readVarInt(), b.readVarInt(), b.readUtf(32), b.readUtf(32), b.readVarInt(),
-                    b.readBoolean() ? Optional.of(OpenCrystalMenuPayload.STREAM_CODEC.decode(b)) : Optional.empty()));
+                    b.readBoolean() ? Optional.of(OpenCrystalMenuPayload.STREAM_CODEC.decode(b)) : Optional.empty(), b.readBoolean()));
     @Override public Type<OpenHearthPayload> type() { return TYPE; }
     public boolean eligible(int index) { return (eligibleTechniques & (1 << index)) != 0; }
 }

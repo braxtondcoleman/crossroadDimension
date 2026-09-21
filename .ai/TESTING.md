@@ -27,6 +27,16 @@ Always remember: **Never claim something is verified just because it compiles.**
 
 ## 2. In-Game Testing Procedures
 
+### Development / Settlement Foundation (current breakpoint)
+1. Use matching client/server builds. Open Hearth through your realm crystal (or `/crossroads hearth` for the prototype). From central Hearth press Right, Enter, Down, Enter: Development -> Settlement Foundation -> details.
+2. Confirm AVAILABLE and the stated residents/services meaning. Press U or click Unlock free [U]. Wait for server confirmation: the card/panel must show UNLOCKED and the button becomes inactive. No payment or gameplay effects occur.
+3. Close/reopen Hearth; leave and re-enter the realm; relog; then save/quit and fully reload the world (restart the server for dedicated testing). Verify UNLOCKED after every step.
+4. With a fresh second player, verify the flag is still AVAILABLE. Unlocking must not affect another player's Hearth or either player's Guild state.
+5. Regress Back/Home, mouse navigation, Guild ranks/techniques, and actual Realm Travel. No extra Development nodes or settlement/NPC behavior should appear.
+
+One Gradle build and actual persistence-codec checks passed; the in-game persistence and UI checks above remain pending. Stop after this breakpoint.
+
+
 ### Crystal / Hearth / Realm Travel (current breakpoint)
 1. Use matching client/server mod builds. Enter your personal realm using the outside crystal: its existing direct travel menu, slam/transition, and realm arrival should behave as before.
 2. Interact with either half of your realm-side crystal as its owner (no operator permission needed). Hearth overview should open and show Guild and Realm Travel.

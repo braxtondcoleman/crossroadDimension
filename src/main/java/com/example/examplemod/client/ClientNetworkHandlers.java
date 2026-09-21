@@ -21,6 +21,10 @@ public final class ClientNetworkHandlers {
         Minecraft.getInstance().setScreen(new HearthScreen(payload));
     }
 
+    public static void settlementFoundationState(com.example.examplemod.network.SettlementFoundationStatePayload payload) {
+        if (Minecraft.getInstance().screen instanceof HearthScreen hearth) hearth.updateFoundation(payload.unlocked());
+    }
+
     public static void openGuildDesk(OpenGuildDeskPayload payload) {
         Minecraft.getInstance().setScreen(new ContractDeskScreen(payload));
     }

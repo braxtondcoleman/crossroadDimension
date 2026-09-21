@@ -7,6 +7,12 @@ New ideas that do not affect the current dependency chain should be recorded her
 
 ## 1. Immediate / Active Priority (Current Milestone)
 
+### Milestone: Development / Settlement Foundation
+- [x] One free, server-owned persistent player flag and Development detail-panel unlock; single build and targeted checks passed.
+- [ ] Manual UI and reopen/travel/relog/world-reload persistence tests per TESTING.md. Stop here.
+- No additional Development nodes or settlement/NPC systems are authorized at this breakpoint.
+
+
 ### Milestone: Crystal / Hearth Integration
 - [x] Read-only Guild snapshot and positioned progression tree with pan/zoom, hover, and selection; compile/build passed.
 - [x] User verified the first Hearth tree in-game: rendering/data, mouse navigation, selection/tooltips, and unchanged Guild gameplay.
