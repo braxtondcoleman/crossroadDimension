@@ -27,6 +27,15 @@ Always remember: **Never claim something is verified just because it compiles.**
 
 ## 2. In-Game Testing Procedures
 
+### Tanuki recruitment -> Settlement (current breakpoint)
+- Build/compileJava passed after one API correction. In-game results remain pending.
+1. With your own Crossroad and unlocked Settlement Foundation, start `/crossroads encounter tanuki`. Sneak + right-click one Tanuki. Expect success feedback; reopen Hearth Settlement and confirm one Tanuki resident with ID `tanuki:<entity UUID>`. Repeating the interaction must not add duplicates.
+2. Run `/crossroads encounter complete`: huts/non-recruited Tanuki disappear, recruited Tanuki remains. Repeat with FAIL and with world save/reload recovery. Verify survival on sloped sites after terrain restoration, as well as exclusion from entity cleanup.
+3. Relog/reload and reopen Hearth: resident record remains; the surviving live entity retains its identity. It stays in the current world—no following or physical relocation to the Crossroad is implemented.
+4. Fill capacity with the existing data-only debug residents, then attempt recruitment: expect Settlement full and no ownership transfer; completing that encounter must remove the rejected Tanuki normally. Remove a debug resident and retry to verify the freed slot can be used.
+5. Test locked Foundation, missing Crossroad, a natural/non-encounter Tanuki, and another player's encounter. Each must give feedback without adding a resident or relinquishing encounter ownership. Normal non-sneaking Tanuki interactions/transformation should remain unchanged.
+6. Confirm other Hearth branches, realm travel, crystals, Guild, and natural villages remain functional. Stop with manual results; physical Settlement relocation is the next breakpoint.
+
 ### Tanuki encounter processor-list fix
 - One Gradle build passed, including compileJava. Spawn a new encounter with `/crossroads encounter tanuki`; huts should place normally, with no visible yellow wool and air at its marker positions. Run COMPLETE and repeat with FAIL; confirm original terrain/foliage restores and player replacements survive. Existing active encounters are not retroactively processed.
 

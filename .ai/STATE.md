@@ -1,5 +1,13 @@
 # Project State: Crossroad Dimension
 
+## Current milestone: encounter Tanuki recruitment into Settlement (2026-09-20)
+- User verified the temporary hamlet, processor output, terrain restoration, ownership transfer baseline, and Settlement persistence/capacity before this change.
+- Sneak + main-hand right-click on a Tanuki triggers one server-authoritative recruitment attempt. Only living Tanuki owned by the player's ACTIVE Tanuki encounter qualify. Checks existing Crossroad ownership through the read-only realm lookup, Settlement Foundation, duplicate ID, and available capacity. Non-encounter Tanuki, another player's encounter, locked/full Settlement, missing realm, and already-recruited Tanuki receive explicit feedback.
+- Uses existing Settlement registration with stable resident ID `tanuki:<entity UUID>`, name Tanuki, and role label Tanuki resident. Capacity is reserved before the synchronous ownership transfer; transfer failure rolls back the new record. Success stores the Settlement owner on the persistent live entity and retains normal persistence/AI/transformation behavior.
+- Transferred UUIDs are absent from encounter cleanup/recovery; other encounter Tanuki remain owned. Reopen Hearth to refresh the existing Settlement display. No Hearth, Guild, realm travel, crystal, natural worldgen, template, placement, or cleanup code changes.
+- Physical relocation is NOT implemented: existing realm arrival APIs can load/create dimensions and spawn platforms. Recruits remain in their current world with existing AI; no following, protection from ordinary damage, jobs, or travel behavior. Relocation is the immediate next breakpoint, not work to begin now.
+- Gradle build/compileJava PASSED after correcting one player-message API compile error. Gameplay recruitment, cleanup survival, capacity, and relog/world-reload persistence remain pending manual testing. STOP here.
+
 ## Tanuki encounter processor-list fix (2026-09-20)
 - Encounter hut cells now pass through vanilla StructureTemplate.processBlockInfos using the registered crossroaddimension:tanuki_village processor list at each selected hut origin. Raw palette/NBT feeds processors; their output feeds the existing reversible placement snapshot. Yellow-wool markers therefore use the existing JSON air-conversion rule, without duplicating it in Java.
 - Terrain search/foundations, lifecycle/cleanup, natural worldgen, processor JSON, and NBT assets are unchanged. Existing container/marker suppression remains after processing.

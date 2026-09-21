@@ -1,6 +1,11 @@
 package com.example.examplemod.encounter;
 
 import net.minecraft.server.TickTask;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import com.example.examplemod.tanuki.TanukiEntity;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -9,6 +14,15 @@ import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
 public final class EncounterEvents {
+    @SubscribeEvent
+    public void recruitTanuki(PlayerInteractEvent.EntityInteract event) {
+        if (!(event.getTarget() instanceof TanukiEntity tanuki) || !event.getEntity().isShiftKeyDown()
+                || event.getHand() != InteractionHand.MAIN_HAND || event.getEntity().isSpectator()) return;
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        if (event.getEntity() instanceof ServerPlayer player) TanukiRecruitment.recruit(player, tanuki);
+    }
+
     @SubscribeEvent
     public void started(ServerStartedEvent event) {
         var server = event.getServer();
