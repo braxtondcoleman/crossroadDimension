@@ -27,6 +27,18 @@ Always remember: **Never claim something is verified just because it compiles.**
 
 ## 2. In-Game Testing Procedures
 
+### Resident home assignment + move-in (current breakpoint)
+- Final build/compileJava and focused home/serialized-entity/legacy-roster codec checks passed. These do not verify live bed interactions, geometry or disk persistence.
+1. With Foundation/capacity and your Crossroad, recruit a NEW encounter Tanuki. It should poof away, not immediately appear at the crystal. Complete/fail the encounter: the waiting resident must remain in Settlement as **Needs a Home** with the same `tanuki:<UUID>` ID.
+2. Keyboard-only: enter Hearth Settlement, navigate to the individual resident, Enter for details, then U or Enter again for Assign Home. Mouse button must work too. Receive a bound Residency Token and return to the world; duplicate requests should not fill inventory. Existing previously relocated/admin residents remain Registered; this does not migrate live residents automatically.
+3. In your Crossroad, use the token on a bed outdoors, in a tiny room, with no roof/poor headroom, unsafe floor, or overlapping another private claim. Expect a specific rejection and an unconsumed token. Hearth details should retain the failure reason. Wrong owner/dimension/stale token must reject. Token clicks must not activate the bed's normal sleep behavior.
+4. Build an enclosed irregular room of any materials with a complete bed, at least 16 clear floor positions excluding beds/furniture, and preferably 3 blocks of interior headroom. Rooms are capped at 64 floor positions/256 interior cells, ceiling within 5, and radius 10. Test carpets and a normal door. Assignment should consume the token and show **Moving In**.
+5. After about 3 seconds of natural loading, the same Tanuki should poof beside the bed at a safe empty position and status become **Moved In**, with bed/realm/area shown in Hearth. Player blocks must remain untouched. Tanuki appearance/transformation state and normal AI should remain intact.
+6. Assign another room, leave before arrival so its chunks unload, then return/reload: arrival must wait for natural loading and occur once. Test save/reload while Needs a Home, Moving In, and Moved In. Check stable UUID, no encounter copy, no duplicate arrival and no forced chunks.
+7. Break the bed or block every safe landing cell during Moving In: expect Needs a Home with a useful reason and reassignment permitted. Remove a waiting resident via admin command: stale tokens/timers must not resurrect it. Try assigning the same room to a second resident: reject overlap.
+8. Recheck controller-style navigation/pan/zoom, Foundation/capacity/admin IDs, Guild, Realm Travel/crystal, and natural/temporary Tanuki behavior. No jobs, furniture, relationship systems, or other feature should start.
+- Stop for manual results. Immediate crystal relocation tests below describe the superseded historical breakpoint.
+
 ### Recruited Tanuki physical relocation (current breakpoint)
 - One Gradle build passed including compileJava; gameplay results remain pending. Test with a new encounter recruit (previous recruitments are not automatically migrated).
 1. With an anchored Crossroad and unlocked Foundation/capacity, start a bamboo-jungle encounter and sneak-right-click one Tanuki. It should poof away immediately and report arrival. Finish the encounter with COMPLETE, then repeat with FAIL: other Tanuki/huts disappear and terrain restores normally.

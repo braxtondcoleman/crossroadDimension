@@ -5,7 +5,7 @@ import java.util.List;
 /** Device-independent, client-only hierarchy and spatial focus. No progression writes. */
 final class HearthNavigation {
     enum View { OVERVIEW, GUILD, DEVELOPMENT, SETTLEMENT }
-    private final List<HearthTree.Node> nodes;
+    private List<HearthTree.Node> nodes;
     private View view = View.OVERVIEW;
     private HearthTree.Node focused;
     private boolean detailsOpen;
@@ -17,6 +17,10 @@ final class HearthNavigation {
         settlementUnlocked = nodes.stream().anyMatch(n -> n.id().equals("settlement") && n.unlocked());
     }
 
+    void updateNode(HearthTree.Node replacement) {
+        nodes = nodes.stream().map(n -> n.id().equals(replacement.id()) ? replacement : n).toList();
+        if (focused.id().equals(replacement.id())) focused = replacement;
+    }
     void setSettlementUnlocked(boolean unlocked) { settlementUnlocked = unlocked; }
 
     View view() { return view; }
@@ -26,11 +30,11 @@ final class HearthNavigation {
         return switch (view) {
             case OVERVIEW -> node.id().equals("hearth") || node.id().equals("guild")
                     || node.id().equals("realm_travel") || node.id().equals("development") || node.id().equals("settlement");
-            case SETTLEMENT -> node.id().equals("settlement") || node.id().equals("residents");
+            case SETTLEMENT -> node.id().equals("settlement") || node.id().equals("residents") || node.id().startsWith("resident:");
             case DEVELOPMENT -> node.id().equals("development") || node.id().equals("settlement_foundation");
             case GUILD -> !node.id().equals("hearth") && !node.id().equals("realm_travel")
                     && !node.id().equals("development") && !node.id().equals("settlement_foundation")
-                    && !node.id().equals("settlement") && !node.id().equals("residents");
+                    && !node.id().equals("settlement") && !node.id().equals("residents") && !node.id().startsWith("resident:");
         };
     }
 

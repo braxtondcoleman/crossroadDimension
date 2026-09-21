@@ -43,5 +43,6 @@
   "item.crossroaddimension.tanuki_spawn_egg": "Tanuki Spawn Egg",
   "item.crossroaddimension.villager_tanuki_spawn_egg": "Villager Tanuki Spawn Egg",
   "guild.crossroaddimension.unstaffed": "The Guild office is not staffed.",
-  "guild.crossroaddimension.sleeping": "The Quartermaster is sleeping. Check back in the morning."
+  "guild.crossroaddimension.sleeping": "The Quartermaster is sleeping. Check back in the morning.",
+  "item.crossroaddimension.residency_token": "Residency Token"
 }

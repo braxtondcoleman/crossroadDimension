@@ -31,7 +31,7 @@ public final class HearthGuildSnapshot {
         var settlement = com.example.examplemod.settlement.SettlementSavedData.snapshot(player);
         PacketDistributor.sendToPlayer(player, new OpenHearthPayload(data.forestryProgress(), data.miningProgress(),
                 rank(data.forestryProgress(), data.unlockedTechniques().contains("tree_capacitor")),
-                rank(data.miningProgress(), data.unlockedTechniques().contains("vein_miner")), mask, travelMenu, HearthSavedData.get(player).foundationUnlocked(player.getUUID()), settlement.capacity(), settlement.residents()));
+                rank(data.miningProgress(), data.unlockedTechniques().contains("vein_miner")), mask, travelMenu, HearthSavedData.get(player).foundationUnlocked(player.getUUID()), settlement.capacity(), settlement.residents().stream().map(r -> com.example.examplemod.settlement.ResidentHomes.get(player.level().getServer()).view(player.getUUID(),r)).toList()));
     }
 
     // Same rank semantics as the existing Guild info command, including the trial unlock gate.

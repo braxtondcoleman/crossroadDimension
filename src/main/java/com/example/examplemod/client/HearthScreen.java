@@ -30,7 +30,8 @@ public final class HearthScreen extends Screen {
 
     private final HearthNavigation navigation;
     private boolean foundationUnlocked, unlockPending;
-    private Button unlockButton;
+    private Button unlockButton, assignHomeButton;
+    private final java.util.List<com.example.examplemod.settlement.SettlementResident> residents;
     // Opaque handoff to the existing travel UI; Hearth does not interpret realm state.
     private final java.util.Optional<com.example.examplemod.network.OpenCrystalMenuPayload> travelMenu;
 
@@ -50,7 +51,8 @@ public final class HearthScreen extends Screen {
 
         super(Component.literal("Hearth"));
 
-        nodes = HearthTree.nodes(snapshot);
+        nodes = new java.util.ArrayList<>(HearthTree.nodes(snapshot));
+        residents = new java.util.ArrayList<>(snapshot.residents());
         travelMenu = snapshot.travelMenu();
         foundationUnlocked = snapshot.settlementFoundation();
 
@@ -74,6 +76,9 @@ public final class HearthScreen extends Screen {
         unlockButton = addRenderableWidget(Button.builder(Component.literal("Unlock free [U]"), b -> unlockFoundation())
                 .bounds(panelLeft + 8, graphBottom - 24, width - panelLeft - 26, 20).build());
         unlockButton.visible = false;
+        assignHomeButton = addRenderableWidget(Button.builder(Component.literal("Assign Home [U]"), b -> assignHome())
+                .bounds(panelLeft + 8, graphBottom - 24, width - panelLeft - 26, 20).build());
+        assignHomeButton.visible = false;
         fitTree();
         if (!initialized) { panX = targetX; panY = targetY; zoom = targetZoom; initialized = true; }
         lastFrame = System.nanoTime();
@@ -84,6 +89,17 @@ public final class HearthScreen extends Screen {
         boolean overview = navigation.view() == HearthNavigation.View.OVERVIEW;
         boolean development = navigation.view() == HearthNavigation.View.DEVELOPMENT;
         boolean settlement = navigation.view() == HearthNavigation.View.SETTLEMENT;
+        if (settlement) {
+            var visible = nodes.stream().filter(navigation::visible).toList();
+            int minX=visible.stream().mapToInt(HearthTree.Node::x).min().orElse(0)-90;
+            int maxX=visible.stream().mapToInt(HearthTree.Node::x).max().orElse(0)+90;
+            int minY=visible.stream().mapToInt(HearthTree.Node::y).min().orElse(-180)-35;
+            int maxY=visible.stream().mapToInt(HearthTree.Node::y).max().orElse(-90)+35;
+            targetZoom=Math.max(0.2,Math.min(1,Math.min((graphRight-36.0)/(maxX-minX),(graphBottom-66.0)/(maxY-minY))));
+            targetX=(12+graphRight)/2.0-(minX+maxX)/2.0*targetZoom;
+            targetY=(44+graphBottom)/2.0-(minY+maxY)/2.0*targetZoom;
+            panning=false;return;
+        }
         targetZoom = Math.max(0.20, Math.min(overview ? 0.8 : 1,
                 Math.min((graphRight - 36) / (overview ? 680.0 : development || settlement ? 200.0 : 432.0),
                         (graphBottom - 66) / (overview ? 260.0 : development || settlement ? 170.0 : 530.0))));
@@ -98,6 +114,7 @@ public final class HearthScreen extends Screen {
     }
 
     public void activate() {
+        if (homeDetails()) { assignHome(); return; }
         if (navigation.view() == HearthNavigation.View.OVERVIEW
                 && navigation.focused().id().equals("realm_travel") && travelMenu.isPresent()) {
             minecraft.setScreen(new CrossroadsCrystalScreen(travelMenu.get(), this));
@@ -115,12 +132,31 @@ public final class HearthScreen extends Screen {
 
     /** Shared keyboard/button action. No optimistic unlock or client-supplied progression state. */
     public void unlockFoundation() {
+        if (homeDetails()) { assignHome(); return; }
         if (!foundationDetails() || foundationUnlocked || unlockPending) return;
         unlockPending = true;
         net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(
                 new com.example.examplemod.network.UnlockSettlementFoundationPayload());
     }
 
+    private boolean homeDetails() {
+        return navigation.detailsOpen() && residents.stream().anyMatch(r -> ("resident:"+r.id()).equals(navigation.focused().id()) && r.homeStatus().equals("NEEDS_HOME"));
+    }
+    public void assignHome() {
+        if (!homeDetails()) return;
+        String id=navigation.focused().id().substring("resident:".length());
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new com.example.examplemod.network.AssignResidentHomePayload(id));
+        onClose();
+    }
+    public void updateHome(com.example.examplemod.network.ResidentHomeStatePayload payload) {
+        for(int i=0;i<residents.size();i++) if(residents.get(i).id().equals(payload.resident())) {
+            var r=residents.get(i);
+            var updated=new com.example.examplemod.settlement.SettlementResident(r.id(),r.name(),r.service(),payload.status(),payload.info());
+            residents.set(i,updated);var node=HearthTree.residentNode(updated,i);
+            for(int j=0;j<nodes.size();j++) if(nodes.get(j).id().equals(node.id())) nodes.set(j,node);
+            navigation.updateNode(node);break;
+        }
+    }
     public void updateFoundation(boolean unlocked) {
         foundationUnlocked = unlocked;
         navigation.setSettlementUnlocked(unlocked);
@@ -302,7 +338,8 @@ public final class HearthScreen extends Screen {
         unlockButton.visible = foundationDetails();
         unlockButton.active = !foundationUnlocked && !unlockPending;
         unlockButton.setMessage(Component.literal(foundationUnlocked ? "UNLOCKED" : "Unlock free [U]"));
-        int detailBottom = foundationDetails() ? graphBottom - 30 : graphBottom;
+        assignHomeButton.visible = homeDetails();
+        int detailBottom = foundationDetails() || homeDetails() ? graphBottom - 30 : graphBottom;
         g.enableScissor(panelLeft, 44, right, detailBottom);
 
         var selected = navigation.focused();
@@ -315,7 +352,7 @@ public final class HearthScreen extends Screen {
                         ? "Select a branch, then press Enter. Settlement requires Settlement Foundation."
                         : status + "\nPress Enter / Space for details.")
                 + "\n\nArrows / WASD: focus\nEnter / Space: activate\nEsc / Backspace: back\nHome: overview\nF: fit tree\n+ / -: zoom\nPgUp / PgDn: read more"
-                + "\n\nDrag: pan / Scroll: zoom\nClick node: activate\nGuild view only. Reopen Hearth to refresh.";
+                + "\n\nDrag: pan / Scroll: zoom\nClick node: activate\nReopen Hearth to refresh the roster.";
 
         var lines = font.split(Component.literal(text), textWidth);
 

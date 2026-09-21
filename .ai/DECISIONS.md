@@ -158,3 +158,10 @@ This document records the accepted and rejected architectural decisions for the 
 - Debug-only hamlet reuses two small house_4 templates, leaving the natural jigsaw pools and NBT assets unchanged. Containers/embedded entities are omitted; exactly two existing Tanuki are explicitly registered. Supported local clearings are required rather than overwriting/excavating terrain.
 - Ordinary temporary blocks require persisted exact-position ownership plus a block-change hook: block-type replacement relinquishes the claim, including break/rebuild with identical material. State-only interactions remain owned. Cleanup checks the expected block before restoring its saved original state; marker block-entity tokens remain compatible.
 - No simulation, tick loop, chunk loading, random triggering, recruitment, rewards, or settlement coupling at this breakpoint.
+
+
+## 19. Serialized Waiting Residents and Bed-Anchored Homes
+- Accepted 2026-09-21: recruitment no longer immediately teleports to the Crossroad. Persist the Tanuki's serialized state and UUID, then remove the physical source after transfer/poof. Independent resident-home SavedData supplements the unchanged capacity roster; entity NBT is never sent to clients. Legacy live/admin residents are left intact.
+- Owner/resident-bound Residency Token from Hearth drives one bounded, read-only bed-room flood fill. Persist dimension, bed, footprint/usable area, validation status and feedback. Reject overlapping private claims. Footprints support future possession planning without implementing furniture/projects or permitting structural edits.
+- Use vanilla persisted timer callbacks and chunk lifecycle events for brief MOVING_IN delays. No forced chunks, custom per-tick Settlement work or continuous room scans. Recheck bed/landing only; restore the same UUID/state once, then mark MOVED_IN. Waiting source-copy and duplicate-status guards protect normal save/reload.
+- Shared MagicalPoof is presentation-only. No staging dimension, follow/home AI, jobs, trading, room upgrades, happiness, relationship/quest progression, or automatic changes to player buildings.

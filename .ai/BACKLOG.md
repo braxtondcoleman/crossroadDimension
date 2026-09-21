@@ -7,9 +7,9 @@ New ideas that do not affect the current dependency chain should be recorded her
 
 ## 1. Immediate / Active Priority (Current Milestone)
 
-### Current breakpoint: verify direct Tanuki Settlement relocation
-- Recruitment/ownership-transfer baseline was manually verified. Direct relocation on new recruitment is implemented using the saved crystal anchor and existing realm/vanilla teleport APIs, with one-time bounded destination loading and no permanent chunk tickets.
-- Build passed; physical arrival, identity/persistence, cleanup, and duplicate checks in TESTING.md are pending. Stop here; no jobs, following, or another feature is authorized.
+### Current breakpoint: verify home assignment and move-in
+- Previous direct relocation was manually verified and is now superseded by the accepted Needs a Home -> bound token -> validated room -> delayed move-in flow. Build and home codec checks pass; manual full-loop tests are pending in TESTING.md.
+- Future resident-owned projects/furniture may use the saved room footprint, plan only their own empty positions, require more space, re-plan obstructions, and unlock through relationship/missions with work/poof presentation. Do not implement these systems now or alter structural/player blocks. Stop for the current manual test.
 
 ### Milestone: Minimal Settlement Roster
 - [x] User verified Foundation unlock/persistence and Guild/Realm Travel behavior.

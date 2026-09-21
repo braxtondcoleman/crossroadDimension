@@ -130,6 +130,8 @@ public class CrossroadDimension {
                 SpawnEggItem::new,
                 properties -> properties.spawnEgg(TANUKI.get())
                         .component(DataComponents.ENTITY_DATA, TypedEntityData.of(TANUKI.get(), tanukiFormTag("VILLAGER", true))));
+        public static final DeferredItem<com.example.examplemod.settlement.ResidencyTokenItem> RESIDENCY_TOKEN = ITEMS.registerItem(
+                "residency_token", properties -> new com.example.examplemod.settlement.ResidencyTokenItem(properties.stacksTo(1)));
         public static final DeferredItem<CannonItem> CANNON_ITEM = ITEMS.registerItem("cannon",
                 properties -> new CannonItem(CANNON.get(), properties.stacksTo(1)));
         public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CrossroadCrystalBlockEntity>> CROSSROADS_CRYSTAL_BLOCK_ENTITY =
@@ -194,6 +196,9 @@ public class CrossroadDimension {
                 NeoForge.EVENT_BUS.register(new GuildOutpostGenerator());
                 NeoForge.EVENT_BUS.register(new CrossroadsCommands());
                 NeoForge.EVENT_BUS.register(new com.example.examplemod.encounter.EncounterEvents());
+                NeoForge.EVENT_BUS.register(new com.example.examplemod.settlement.ResidentHomeEvents());
+                net.minecraft.world.level.timers.TimerCallbacks.SERVER_CALLBACKS.register(
+                        Identifier.fromNamespaceAndPath(MODID,"resident_move_in"), com.example.examplemod.settlement.MoveInCallback.CODEC);
                 NeoForge.EVENT_BUS.register(new HarvesterPhantomEvents());
 
                 // Register the item to a creative tab

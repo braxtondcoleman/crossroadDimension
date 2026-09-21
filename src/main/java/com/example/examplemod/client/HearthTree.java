@@ -31,14 +31,15 @@ final class HearthTree {
                 "The Crossroad is developed enough to support permanent residents and services. This prototype records only a progression flag; it does not create residents, buildings, or services."));
         String count = p.residents().size() + " / " + p.residentCapacity() + " residents";
         String roster = p.residents().isEmpty()
-                ? "Nobody lives here yet. Your settlement has room for future residents. No residents are simulated or spawned by this roster."
+                ? "Nobody lives here yet. Recruit residents, then select them here to assign homes."
                 : p.residents().stream().map(r -> r.name() + " [" + r.id() + "]"
                         + (r.service().isBlank() ? "" : "\nRole / service: " + r.service()))
                         .collect(java.util.stream.Collectors.joining("\n\n"));
         nodes.add(node("settlement", "hearth", 0, -90, "SETTLEMENT", count, Items.BELL, p.settlementFoundation(),
-                "Your Crossroad's registered residents and capacity. Open Residents to inspect the roster. Records are data only."));
+                "Your Crossroad's residents and capacity. Select an individual resident to inspect their home or choose Assign Home."));
         nodes.add(node("residents", "settlement", 0, -180, "RESIDENTS", count, Items.WRITABLE_BOOK, true,
                 "Resident count / capacity: " + count + "\n\n" + roster));
+        for (int i=0;i<p.residents().size();i++) nodes.add(residentNode(p.residents().get(i),i));
         nodes.add(node("logging", "guild", -120, 180, "LOGGING", p.loggingRank() + " / " + p.loggingProgress() + " XP", Items.IRON_AXE, true,
                 "Current rank: " + p.loggingRank() + ". Guild XP: " + p.loggingProgress() + ". Earn progression through Logging contracts and the existing promotion trial."));
         nodes.add(node("mining", "guild", 120, 180, "MINING", p.miningRank() + " / " + p.miningProgress() + " XP", Items.IRON_PICKAXE, true,
@@ -64,6 +65,14 @@ final class HearthTree {
         return List.copyOf(nodes);
     }
 
+    static String homeLabel(String state) {
+        return switch(state) { case "NEEDS_HOME" -> "Needs a Home"; case "MOVING_IN" -> "Moving In"; case "MOVED_IN" -> "Moved In"; default -> "Registered"; };
+    }
+    static Node residentNode(com.example.examplemod.settlement.SettlementResident r,int index) {
+        return node("resident:"+r.id(),"residents",(index%2==0 ? -120 : 120),-270-(index/2)*90,r.name(),homeLabel(r.homeStatus()),
+                Items.WHITE_BED,true,"Resident ID: " + r.id() + "\nRole: " + r.service() + "\n\n" + r.homeInfo()
+                        + (r.homeStatus().equals("NEEDS_HOME") ? "\n\nAssign Home [U / Enter]: receive a token and use it on a bed in your Crossroad." : ""));
+    }
     private static Node node(String id, String parent, int x, int y, String title, String subtitle, Item icon, boolean unlocked, String details) {
         return new Node(id, parent, x, y, title, subtitle, new ItemStack(icon), unlocked, details);
     }

@@ -51,7 +51,9 @@ public final class SettlementSavedData extends SavedData {
         return data(owner).addRecord(owner.getUUID(), resident);
     }
     public static boolean remove(ServerPlayer owner, String residentId) {
-        return unlocked(owner) && data(owner).removeRecord(owner.getUUID(), residentId);
+        boolean removed = unlocked(owner) && data(owner).removeRecord(owner.getUUID(), residentId);
+        if (removed) ResidentHomes.get(owner.level().getServer()).remove(owner.getUUID(),residentId);
+        return removed;
     }
     Settlement getOrCreate(UUID owner) {
         Settlement current = settlements.get(owner);

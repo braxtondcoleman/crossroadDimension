@@ -31,8 +31,14 @@ public class TravelNetwork {
         event.registrar(NETWORK_VERSION)
                 .playToServer(GuildDeskActionPayload.TYPE, GuildDeskActionPayload.STREAM_CODEC, TravelNetwork::handleGuildDeskAction)
                 .playToClient(OpenGuildDeskPayload.TYPE, OpenGuildDeskPayload.STREAM_CODEC, TravelNetwork::handleOpenGuildDesk);
-        // Hearth v4 adds the settlement roster snapshot; travel payloads are unchanged.
-        event.registrar("4")
+        // Hearth v5 adds resident home status/actions; travel payloads are unchanged.
+        event.registrar("5")
+                .playToServer(AssignResidentHomePayload.TYPE, AssignResidentHomePayload.STREAM_CODEC, (payload,context) -> {
+                    if(context.player() instanceof ServerPlayer player) context.enqueueWork(() ->
+                            com.example.examplemod.settlement.ResidentHomeService.issueToken(player,payload.resident()));
+                })
+                .playToClient(ResidentHomeStatePayload.TYPE, ResidentHomeStatePayload.STREAM_CODEC, (payload,context) ->
+                        context.enqueueWork(() -> runClientPayloadHandler("residentHomeState",ResidentHomeStatePayload.class,payload)))
                 .playToClient(OpenHearthPayload.TYPE, OpenHearthPayload.STREAM_CODEC, (payload, context) ->
                         context.enqueueWork(() -> runClientPayloadHandler("openHearth", OpenHearthPayload.class, payload)))
                 .playToServer(UnlockSettlementFoundationPayload.TYPE, UnlockSettlementFoundationPayload.STREAM_CODEC, (payload, context) -> {

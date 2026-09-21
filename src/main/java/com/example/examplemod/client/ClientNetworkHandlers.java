@@ -25,6 +25,10 @@ public final class ClientNetworkHandlers {
         if (Minecraft.getInstance().screen instanceof HearthScreen hearth) hearth.updateFoundation(payload.unlocked());
     }
 
+    public static void residentHomeState(com.example.examplemod.network.ResidentHomeStatePayload payload) {
+        if (Minecraft.getInstance().screen instanceof HearthScreen hearth) hearth.updateHome(payload);
+    }
+
     public static void openGuildDesk(OpenGuildDeskPayload payload) {
         Minecraft.getInstance().setScreen(new ContractDeskScreen(payload));
     }

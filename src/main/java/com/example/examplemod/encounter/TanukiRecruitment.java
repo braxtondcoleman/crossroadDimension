@@ -8,7 +8,7 @@ import com.example.examplemod.tanuki.TanukiEntity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
-/** A single server-thread registration, ownership transfer, and one-time realm relocation. */
+/** A single server-thread registration, ownership transfer, and serialized waiting state. */
 final class TanukiRecruitment {
     private static final String RESIDENT_OWNER = "crossroaddimension:settlement_owner";
     private TanukiRecruitment() {}
@@ -42,28 +42,26 @@ final class TanukiRecruitment {
             case DUPLICATE -> { feedback(player, "This Tanuki is already registered with your Settlement."); return; }
             case ADDED -> { }
         }
-        TanukiRelocation.Landing landing;
+        com.example.examplemod.settlement.ResidentHomes.Home home;
         try {
-            landing = TanukiRelocation.prepare(player, tanuki);
+            tanuki.setPersistenceRequired();
+            tanuki.getPersistentData().putString(RESIDENT_OWNER, player.getUUID().toString());
+            home = com.example.examplemod.settlement.ResidentHomeService.capture(player,tanuki,residentId);
         } catch (RuntimeException error) {
-            SettlementSavedData.remove(player, residentId);
-            feedback(player, "Recruitment not completed: " + error.getMessage()); return;
-        }
-        // Reserve the capacity first. Both SavedData mutations execute synchronously on the server thread.
-        // Never relinquish an entity when registration failed; undo this new record if transfer cannot succeed.
-        if (!EncounterManager.transferEntity(server, id, tanuki.getUUID())) {
-            SettlementSavedData.remove(player, residentId);
-            feedback(player, "Recruitment could not complete; no resident was added."); return;
-        }
-        tanuki.setPersistenceRequired();
-        tanuki.getPersistentData().putString(RESIDENT_OWNER, player.getUUID().toString());
-        if (!TanukiRelocation.move(tanuki, landing)) {
             tanuki.getPersistentData().remove(RESIDENT_OWNER);
-            EncounterManager.registerEntity(server, id, tanuki);
-            SettlementSavedData.remove(player, residentId);
-            feedback(player, "Realm travel was refused. The Tanuki remains in the encounter; no resident slot was used."); return;
+            SettlementSavedData.remove(player,residentId);
+            feedback(player,"Recruitment not completed: " + error.getMessage()); return;
         }
-        feedback(player, "Tanuki recruited and relocated beside your Crossroad Hearth! Reopen Settlement to see your resident.");
+        // Store the complete identity/state before removing the physical source entity.
+        com.example.examplemod.settlement.ResidentHomes.get(server).put(home);
+        if (!EncounterManager.transferEntity(server,id,tanuki.getUUID())) {
+            tanuki.getPersistentData().remove(RESIDENT_OWNER);
+            SettlementSavedData.remove(player,residentId);
+            feedback(player,"Recruitment could not complete; no resident was added.");return;
+        }
+        com.example.examplemod.util.MagicalPoof.play(player.level(),tanuki.position());
+        tanuki.discard();
+        feedback(player,"Tanuki recruited! Needs a Home: select this resident in Hearth Settlement, choose Assign Home, and use the token on a bed.");
     }
     private static void feedback(ServerPlayer player, String message) {
         player.sendSystemMessage(Component.literal(message));
