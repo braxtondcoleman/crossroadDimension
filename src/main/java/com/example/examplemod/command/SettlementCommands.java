@@ -4,6 +4,8 @@ import com.example.examplemod.hearth.HearthSavedData;
 import com.example.examplemod.settlement.SettlementResident;
 import com.example.examplemod.settlement.SettlementSavedData;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.StringReader;
+import java.util.List;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -21,10 +23,26 @@ final class SettlementCommands {
                                 .executes(c -> add(c, ""))
                                 .then(Commands.argument("service", StringArgumentType.greedyString())
                                         .executes(c -> add(c, StringArgumentType.getString(c, "service")))))))
-                .then(Commands.literal("remove").then(Commands.argument("id", StringArgumentType.word()).executes(c -> {
-                    boolean removed = SettlementSavedData.remove(c.getSource().getPlayerOrException(), "debug:" + StringArgumentType.getString(c, "id"));
-                    return result(c, removed, removed ? "Test resident removed. Reopen Hearth to refresh." : "Test resident not found, or Settlement Foundation is locked.");
-                })))
+                .then(Commands.literal("remove").then(Commands.argument("id", StringArgumentType.greedyString())
+                        .suggests((c, builder) -> {
+                            var player = c.getSource().getPlayerOrException();
+                            if (HearthSavedData.get(player).foundationUnlocked(player.getUUID())) {
+                                for (var resident : SettlementSavedData.snapshot(player).residents())
+                                    if (resident.id().startsWith(builder.getRemaining())) builder.suggest(resident.id());
+                            }
+                            return builder.buildFuture();
+                        })
+                        .executes(c -> {
+                            var player = c.getSource().getPlayerOrException();
+                            if (!HearthSavedData.get(player).foundationUnlocked(player.getUUID()))
+                                return result(c, false, "Settlement Foundation is locked. Unlock it before removing residents.");
+                            String input = StringArgumentType.getString(c, "id");
+                            String id = resolveResidentId(SettlementSavedData.snapshot(player).residents(), input);
+                            if (id == null) return result(c, false, "No registered resident matches [" + input + "]. Use Tab to choose an ID from your Settlement.");
+                            boolean removed = SettlementSavedData.remove(player, id);
+                            return result(c, removed, removed ? "Resident record removed: " + id + ". Reopen Hearth to refresh."
+                                    : "That resident is no longer in your Settlement. Run /crossroads settlement list again.");
+                        })))
                 .then(Commands.literal("list").executes(c -> {
                     var player = c.getSource().getPlayerOrException();
                     if (!HearthSavedData.get(player).foundationUnlocked(player.getUUID())) return result(c, false, "Unlock Settlement Foundation first.");
@@ -33,6 +51,25 @@ final class SettlementCommands {
                     for (var r : settlement.residents()) result(c, true, r.id() + " - " + r.name() + (r.service().isBlank() ? "" : " - " + r.service()));
                     return 1;
                 })));
+    }
+    /** Resolve against the same roster that list displays; always return the stored ID unchanged. */
+    static String resolveResidentId(List<SettlementResident> residents, String input) {
+        for (var resident : residents) if (resident.id().equals(input)) return resident.id();
+        String candidate = input.strip();
+        // greedyString deliberately retains quotes; support a quoted full ID pasted from chat as well.
+        if (!candidate.isEmpty() && StringReader.isQuotedStringStart(candidate.charAt(0))) {
+            try {
+                var reader = new StringReader(candidate);
+                String unquoted = reader.readString();
+                if (!reader.canRead()) candidate = unquoted;
+            } catch (CommandSyntaxException ignored) { return null; }
+        }
+        for (var resident : residents) if (resident.id().equals(candidate)) return resident.id();
+        // Compatibility only after exact lookup, so unprefixed stored IDs also round-trip correctly.
+        if (!candidate.contains(":")) {
+            for (var resident : residents) if (resident.id().equals("debug:" + candidate)) return resident.id();
+        }
+        return null;
     }
     private static int add(CommandContext<CommandSourceStack> c, String service) throws CommandSyntaxException {
         var player = c.getSource().getPlayerOrException();

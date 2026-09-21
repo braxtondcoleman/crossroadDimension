@@ -7,9 +7,9 @@ New ideas that do not affect the current dependency chain should be recorded her
 
 ## 1. Immediate / Active Priority (Current Milestone)
 
-### Next after recruitment verification: physical Tanuki Settlement relocation
-- Recruitment records and encounter ownership transfer are implemented; manual verification is pending in TESTING.md.
-- Recruits currently stay in the world where recruited. Next breakpoint: safe physical arrival in their owner's Crossroad without forced chunk loading. Do not begin until the recruitment breakpoint is verified and authorized.
+### Current breakpoint: verify direct Tanuki Settlement relocation
+- Recruitment/ownership-transfer baseline was manually verified. Direct relocation on new recruitment is implemented using the saved crystal anchor and existing realm/vanilla teleport APIs, with one-time bounded destination loading and no permanent chunk tickets.
+- Build passed; physical arrival, identity/persistence, cleanup, and duplicate checks in TESTING.md are pending. Stop here; no jobs, following, or another feature is authorized.
 
 ### Milestone: Minimal Settlement Roster
 - [x] User verified Foundation unlock/persistence and Guild/Realm Travel behavior.

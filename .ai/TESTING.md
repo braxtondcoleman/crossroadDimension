@@ -27,7 +27,16 @@ Always remember: **Never claim something is verified just because it compiles.**
 
 ## 2. In-Game Testing Procedures
 
-### Tanuki recruitment -> Settlement (current breakpoint)
+### Recruited Tanuki physical relocation (current breakpoint)
+- One Gradle build passed including compileJava; gameplay results remain pending. Test with a new encounter recruit (previous recruitments are not automatically migrated).
+1. With an anchored Crossroad and unlocked Foundation/capacity, start a bamboo-jungle encounter and sneak-right-click one Tanuki. It should poof away immediately and report arrival. Finish the encounter with COMPLETE, then repeat with FAIL: other Tanuki/huts disappear and terrain restores normally.
+2. Enter your Crossroad: find the recruit safely beside its realm-side Hearth/crystal, with unchanged form/name/state. Reopen Settlement and confirm the same `tanuki:<entity UUID>` record and one capacity slot used. Confirm no copy remains in the encounter world.
+3. Leave/re-enter, then save/reload/relog: both the physical Tanuki and resident record must persist without duplicates. Test recruitment while the realm is initially unloaded, and with another resident near the crystal (landing must not overlap it).
+4. Block all landing spaces within three blocks of the crystal, or remove nearby support in a test world: recruitment should refuse without losing a slot or removing encounter ownership. Restore a safe spot and retry; exactly one recruit should arrive. Missing crystal should similarly refuse safely.
+5. Existing Foundation/full-capacity/ownership rejection checks must still work. Confirm Tanuki transformation/normal AI, crystal/player travel, and encounter cleanup remain unchanged. No jobs, following, or roaming restrictions are implemented.
+- Stop with manual results. Physical relocation is implemented directly; there is no deferred queue or next automatic feature.
+
+### Tanuki recruitment -> Settlement (previous verified breakpoint)
 - Build/compileJava passed after one API correction. In-game results remain pending.
 1. With your own Crossroad and unlocked Settlement Foundation, start `/crossroads encounter tanuki`. Sneak + right-click one Tanuki. Expect success feedback; reopen Hearth Settlement and confirm one Tanuki resident with ID `tanuki:<entity UUID>`. Repeating the interaction must not add duplicates.
 2. Run `/crossroads encounter complete`: huts/non-recruited Tanuki disappear, recruited Tanuki remains. Repeat with FAIL and with world save/reload recovery. Verify survival on sloped sites after terrain restoration, as well as exclusion from entity cleanup.

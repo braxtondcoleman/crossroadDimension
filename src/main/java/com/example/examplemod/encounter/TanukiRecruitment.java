@@ -8,7 +8,7 @@ import com.example.examplemod.tanuki.TanukiEntity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
-/** A single server-thread interaction; no travel, following, jobs, or simulation. */
+/** A single server-thread registration, ownership transfer, and one-time realm relocation. */
 final class TanukiRecruitment {
     private static final String RESIDENT_OWNER = "crossroaddimension:settlement_owner";
     private TanukiRecruitment() {}
@@ -42,6 +42,13 @@ final class TanukiRecruitment {
             case DUPLICATE -> { feedback(player, "This Tanuki is already registered with your Settlement."); return; }
             case ADDED -> { }
         }
+        TanukiRelocation.Landing landing;
+        try {
+            landing = TanukiRelocation.prepare(player, tanuki);
+        } catch (RuntimeException error) {
+            SettlementSavedData.remove(player, residentId);
+            feedback(player, "Recruitment not completed: " + error.getMessage()); return;
+        }
         // Reserve the capacity first. Both SavedData mutations execute synchronously on the server thread.
         // Never relinquish an entity when registration failed; undo this new record if transfer cannot succeed.
         if (!EncounterManager.transferEntity(server, id, tanuki.getUUID())) {
@@ -50,7 +57,13 @@ final class TanukiRecruitment {
         }
         tanuki.setPersistenceRequired();
         tanuki.getPersistentData().putString(RESIDENT_OWNER, player.getUUID().toString());
-        feedback(player, "Tanuki recruited! Reopen Hearth Settlement to see your resident. They remain here; travel home is not implemented yet.");
+        if (!TanukiRelocation.move(tanuki, landing)) {
+            tanuki.getPersistentData().remove(RESIDENT_OWNER);
+            EncounterManager.registerEntity(server, id, tanuki);
+            SettlementSavedData.remove(player, residentId);
+            feedback(player, "Realm travel was refused. The Tanuki remains in the encounter; no resident slot was used."); return;
+        }
+        feedback(player, "Tanuki recruited and relocated beside your Crossroad Hearth! Reopen Settlement to see your resident.");
     }
     private static void feedback(ServerPlayer player, String message) {
         player.sendSystemMessage(Component.literal(message));

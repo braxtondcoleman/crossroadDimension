@@ -1,6 +1,15 @@
 # Project State: Crossroad Dimension
 
-## Current milestone: encounter Tanuki recruitment into Settlement (2026-09-20)
+## Current milestone: direct recruited Tanuki relocation (2026-09-20)
+- Recruitment/transfer/capacity/persistence baseline was manually verified before this change. New successful recruitments now relocate the existing Tanuki through vanilla Entity.teleport/TeleportTransition, the same underlying path used by crystal companion travel.
+- Uses RealmCrystalSavedData's existing owner realmAnchor, verifies its dimension against PocketRealmManager's owner record, and ensures that realm exists through the existing API. No second destination registry, crystal/platform edits, or travel/animation changes.
+- Landing search is bounded to three blocks horizontally and +/-2 vertically from the anchor; one-time ordinary loads cover at most four chunks (9x9 area). Requires sturdy dry support, two blocks of clear headroom, collision/entity clearance, valid height/world border, and avoids hazardous support/containers. No persistent tickets, polling, following, or world scans.
+- Capacity is reserved first; destination-preparation failure rolls back the new resident without transferring encounter ownership. A refused teleport restores ownership and removes the new record. Missing crystal/unsafe arrival produces retry feedback rather than spawning into the void or creating a duplicate.
+- Vanilla teleport copies UUID, persistent Settlement-owner tag, appearance/transformation and other saved entity state. Resident ID remains `tanuki:<UUID>`. Movement/fall distance/navigation are reset for landing; existing AI then continues normally. Existing poof sound/particles play at departure/arrival.
+- Direct relocation is implemented; deferred relocation is unnecessary. Previously recruited residents are not retroactively moved by this new-success interaction. No encounter cleanup, Guild, Hearth, Realm Travel, crystal, natural worldgen, jobs, or wandering restrictions changed.
+- One Gradle build PASSED including compileJava. STOP for manual source disappearance, safe physical arrival, stable resident identity, cleanup survival, unload/reentry/relog persistence, blocked-landing rollback, and duplicate checks. Compilation does not verify gameplay or disk persistence.
+
+## Previous milestone: encounter Tanuki recruitment into Settlement (2026-09-20)
 - User verified the temporary hamlet, processor output, terrain restoration, ownership transfer baseline, and Settlement persistence/capacity before this change.
 - Sneak + main-hand right-click on a Tanuki triggers one server-authoritative recruitment attempt. Only living Tanuki owned by the player's ACTIVE Tanuki encounter qualify. Checks existing Crossroad ownership through the read-only realm lookup, Settlement Foundation, duplicate ID, and available capacity. Non-encounter Tanuki, another player's encounter, locked/full Settlement, missing realm, and already-recruited Tanuki receive explicit feedback.
 - Uses existing Settlement registration with stable resident ID `tanuki:<entity UUID>`, name Tanuki, and role label Tanuki resident. Capacity is reserved before the synchronous ownership transfer; transfer failure rolls back the new record. Success stores the Settlement owner on the persistent live entity and retains normal persistence/AI/transformation behavior.
