@@ -1,5 +1,23 @@
 # Project State: Crossroad Dimension
 
+## Current milestone: reversible encounter foliage placement (2026-09-20)
+- User verified the encounter lifecycle in-game. This follow-up changes only encounter marker placement/restoration.
+- Inspected GuildOutpostGenerator and TemplateVoidExcavator: they use template placement/authored excavation, with no reusable soft-only predicate. Neither was changed. Encounter placement uses vanilla canBeReplaced plus LEAVES and bamboo/bamboo-sapling checks; fluids, existing block entities, and ordinary solid terrain/building blocks are rejected.
+- OwnedBlock now persists the original BlockState before replacement. Cleanup restores that exact state only while the expected marker and encounter token still match. Newer replacements are untouched. Legacy air-only records default original_state to air. Existing suppressed neighbor updates remain in place.
+- One Gradle invocation: compileJava and build tasks PASSED. The supplemental standalone block-state harness FAILED to initialize because SharedConstants requires a current FML loader; its new foliage/codec assertions did not execute. Do not treat those checks or runtime restoration as verified.
+- STOP for manual tall-grass/leaves/bamboo/snow replacement, complete/fail restoration, save/reload recovery, and player-replacement protection. No Guild behavior changes or Tanuki implementation.
+
+## Previous milestone: lightweight encounter lifecycle (2026-09-20)
+- User verified the Settlement MVP before this breakpoint. Settlement, Hearth, Guild, realm/crystal behavior, Tanuki, and resources are unchanged.
+- Added server-thread EncounterManager and immutable EncounterInstance: id/type, owner UUID, dimension/center, DORMANT -> ACTIVE -> COMPLETED or FAILED -> CLEANUP, explicit block/entity ownership. No simulation, scans, forced chunks, tick listener, random spawning, rewards, recruitment, or encounter UI.
+- Operator commands: `/crossroads encounter start`, `complete`, `fail`. Each player may have one debug encounter at a time. Start requires air two blocks ahead and places one inert vanilla structure block; no entity is spawned. Complete/fail immediately clean loaded owned content. Commands report pending unloaded cleanup.
+- Server-global SavedData `crossroaddimension:encounters` retains pending references. Reload converts unfinished encounters to cleanup; loaded references are handled at server start, others on indexed chunk/entity load events. Relog on a running server does not end the encounter. Finished empty ledgers are removed. Recovery targets normal save/reload, not a transaction guarantee across abrupt process/disk failure.
+- Temporary-block API currently supports air-only block-entity markers. Removal checks exact position, block type, and persisted encounter token, preserving replacements even of the same block type. Marker changes suppress neighbor physics/shape queries. Arbitrary prefab blocks require an explicit replacement-safe ownership policy in a later breakpoint.
+- Explicit entity UUID registration and transferEntity are available for future integration; transfer removes the cleanup claim even while unloaded, before any destination registration/move. No current entity/recruitment integration. Missing entity UUIDs remain pending until they load or are explicitly released; no searches/timeouts guess that an unloaded entity is dead.
+- Final Gradle build PASSED, including compileJava. Corrected initial Minecraft API naming errors and revalidated a neighbor-update safety correction. Focused actual-code checks PASSED lifecycle legality, completion/failure, immutable ownership transfer, codec roundtrip/recovery, dirty marking, dimension/chunk/UUID indexes, and ledger retirement.
+- STOP for manual marker cleanup, replacement safety, unloaded cleanup, reload recovery, operator permissions, and regression testing. No Tanuki encounter implemented. Automated codec checks do not verify in-game chunk ordering or disk behavior.
+
+
 ## Current milestone: minimal Settlement roster (2026-09-20)
 - User verified Settlement Foundation server authority, relog/world-reload persistence, and Guild/Realm Travel regressions before this change.
 - Settlement is a major overview branch above Hearth. It is locked until Foundation; the existing server-confirmed unlock immediately enables entry. Its Residents node shows count/capacity, stable IDs, names, optional role/service text, and a useful empty state. Reopen Hearth to refresh after debug changes.

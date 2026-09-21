@@ -14,6 +14,7 @@ public final class CrossroadsCommands {
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
         GuildCommands.register(root);
         SettlementCommands.register(root);
+        EncounterCommands.register(root);
         root.then(Commands.literal("hearth").executes(context -> {
             com.example.examplemod.hearth.HearthGuildSnapshot.open(context.getSource().getPlayerOrException());
             return 1;

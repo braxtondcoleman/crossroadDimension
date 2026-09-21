@@ -193,6 +193,7 @@ public class CrossroadDimension {
                 NeoForge.EVENT_BUS.register(new GuildEvents());
                 NeoForge.EVENT_BUS.register(new GuildOutpostGenerator());
                 NeoForge.EVENT_BUS.register(new CrossroadsCommands());
+                NeoForge.EVENT_BUS.register(new com.example.examplemod.encounter.EncounterEvents());
                 NeoForge.EVENT_BUS.register(new HarvesterPhantomEvents());
 
                 // Register the item to a creative tab

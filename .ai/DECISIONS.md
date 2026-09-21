@@ -145,3 +145,10 @@ This document records the accepted and rejected architectural decisions for the 
 - **Status**: ACCEPTED for the minimal Settlement breakpoint.
 - **Decision**: Foundation gates an independent persistent roster tied to the Crossroad owner's UUID. Capacity starts at a constant 4; resident records contain stable ID, name, and optional role/service text. Explicit server APIs enforce Foundation, uniqueness, and capacity. Debug commands create data only.
 - **Scope**: No entities, world scans, forced chunks, ticking, housing, jobs, production, or recruitment. Guild remains an external organization and Development unlock behavior is unchanged.
+
+
+## 17. Encounters as Explicit Ownership Ledgers with Recovery Cleanup
+- Accepted: small server-authoritative lifecycle and server-global SavedData, with exact owned block references/entity UUIDs. No encounter tick simulation, world scans, chunk tickets, or settlement coupling.
+- COMPLETE/FAIL begin cleanup immediately. Unloaded references persist until their chunk/entity loads; save reload requests cleanup rather than resuming unfinished gameplay. Completed empty ledgers are discarded.
+- Initial temporary-block support is deliberately limited to fresh air placement with a block-entity ownership token. Cleanup checks both token and expected block at the exact position; it does not erase surrounding terrain or same-type replacements. Arbitrary prefab ownership is not implied by this marker API.
+- Explicit ownership transfer removes an entity UUID from the cleanup ledger before future recruitment/movement. No actual recruitment, Tanuki content, rewards, or Settlement registration at this breakpoint.

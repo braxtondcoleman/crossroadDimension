@@ -27,7 +27,27 @@ Always remember: **Never claim something is verified just because it compiles.**
 
 ## 2. In-Game Testing Procedures
 
-### Minimal Settlement MVP (current breakpoint)
+### Reversible encounter foliage placement (current breakpoint)
+- compileJava/build tasks passed in one Gradle invocation. Supplemental standalone foliage/BlockState checks could not initialize without the FML game loader; runtime checks below remain pending.
+1. Face tall grass two blocks ahead and run `/crossroads encounter start`; marker replaces the targeted foliage. Complete, then repeat with fail: original foliage should return, including its block-state properties.
+2. Repeat with leaves, bamboo, flowers/ferns/vines, and snow layers. Confirm nearby foliage is preserved and original snow layer count returns.
+3. Replace a marker manually before complete/fail, including with a fresh structure block. Cleanup must preserve your replacement.
+4. Target stone/planks, a container, and water: placement must refuse without changing them.
+5. Save/reload with a marker replacing foliage, then revisit it: recovery should restore the original foliage. Check unloaded-chunk cleanup similarly. Old air-only markers should still clean up to air.
+
+### Lightweight encounters (previous verified breakpoint)
+- Automated: final Gradle build/compileJava passed. Focused lifecycle, invalid-transition, transfer, codec/recovery, exact ownership-index, and retirement checks passed. In-game results are still pending.
+1. As an operator, stand facing open air and run `/crossroads encounter start`. One structure-block marker appears two blocks ahead. Repeating start should refuse a second encounter. A blocked position should refuse without replacing terrain.
+2. Put unrelated blocks and an entity near the marker. Run `/crossroads encounter complete`: only the marker disappears. Repeat with `/crossroads encounter fail`; cleanup should be immediate for loaded content.
+3. Start again, break the marker in Creative, replace it with an ordinary block, then complete. The replacement must survive. Repeat with a newly placed structure block at the exact same position; it must also survive.
+4. Start away from spawn, leave until its chunk unloads, then fail. It should report pending cleanup without loading the chunk; return and verify the owned marker disappears while neighboring content survives.
+5. Start another marker and save/quit/reopen the world (or restart the server). Recovery should remove it when its chunk loads. Repeat with the marker chunk unloaded at save time. A simple relog on a still-running server should leave an ACTIVE encounter available to complete/fail.
+6. Confirm a non-operator cannot use these commands and different operators can only complete/fail their own debug encounter. Check Hearth branches, Settlement roster, Guild, realm travel, and crystal behavior remain functional.
+- Ownership transfer is API-only: `EncounterManager.transferEntity(server, encounterId, entityUuid)` removes the saved cleanup claim, including unloaded entities. The focused check proves transfer survives serialization and recovery; actual recruited-NPC behavior is intentionally not implemented or verified.
+- Do not build Tanuki encounters or another feature after these checks. Report manual failures first.
+
+
+### Minimal Settlement MVP (previous verified breakpoint)
 1. With a fresh player, open Hearth: Up selects Settlement. Enter must show the Foundation requirement without entering. `/crossroads settlement add mira Mira Test trading service` must also reject registration before Foundation.
 2. Unlock Foundation through Development. Without reopening, Home -> Up -> Enter should enter Settlement; Up -> Enter opens Residents. Verify 0 / 4 and the empty-state text. Mouse navigation must also work.
 3. As an operator/with cheats, run `/crossroads settlement add mira Mira Test trading service`, then `/crossroads settlement list`. Reopen Hearth and confirm Mira, role/service text, and 1 / 4. No entity should spawn.
