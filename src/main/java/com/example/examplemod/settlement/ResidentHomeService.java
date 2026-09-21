@@ -132,9 +132,10 @@ public final class ResidentHomeService {
         var player=server.getPlayerList().getPlayer(h.owner());if(player!=null)tell(player,reason);
     }
     public static void notifyHome(MinecraftServer server,ResidentHomes.Home h) {
+        h=PartnerService.refresh(server,h);if(h==null)return;
         var player=server.getPlayerList().getPlayer(h.owner());if(player==null)return;
         var view=ResidentHomes.get(server).view(h.owner(),new SettlementResident(h.resident(),"Tanuki","Tanuki resident"));
-        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,new com.example.examplemod.network.ResidentHomeStatePayload(h.resident(),view.homeStatus(),view.homeInfo()));
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,new com.example.examplemod.network.ResidentHomeStatePayload(h.resident(),view.homeStatus(),view.homeInfo(),view.partnerAction()));
     }
     private static void tell(ServerPlayer player,String text){player.sendSystemMessage(Component.literal(text));}
 }

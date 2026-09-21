@@ -1,5 +1,14 @@
 # Project State: Crossroad Dimension
 
+## Current milestone: partner home capabilities / Tanuki Trader II (2026-09-21)
+- User verified the resident home-assignment/move-in baseline. Added optional partner state to the existing home ledger: Partner Tier (default 1), earned Trader I/II, pending work, and bounded facility snapshot. Old home/roster IDs, entity identity and claims are preserved.
+- Central prototype requirements in PartnerService: moved in, Partner Tier 2, 20 usable floor spaces, intact assigned bed, chest/barrel and crafting table. Hearth shows facilities, service, availability and unmet requirements; U/Enter starts an available upgrade and R refreshes. Saved vanilla timer performs a short 60-tick working period and existing MagicalPoof on completion; load events resume pending work without spawning residents or forcing chunks.
+- Only saved claimed room columns are inspected on assignment, Hearth/actions, relevant load events, or coalesced exact block changes. New claims include recognized interior furniture cells; existing claims are not enlarged. For an old claim, put facilities on floor positions previously claimed as room interior. No player blocks are modified.
+- Operator command: `/crossroads settlement tier <1..100> <full resident id>` (resident ID completion). Future quests can advance the same tier; no quests/economy framework added.
+- Owner non-sneak/main-hand interaction: hold 16 bamboo for 4 sticks (Trader I); earned, active Trader II also exchanges 3 string for 6 scaffolding. Empty hand explains offers; other items retain normal interaction. Missing II requirements disable its extra trade without erasing earned progress; restoration reactivates it. Each trade rechecks the claimed room server-side.
+- One Gradle build including compileJava PASSED. Focused actual-code checks PASSED legacy codec defaults, tier/facility/space/move-in gates, working/earned persistence, suspension/restoration, home identity and owner isolation. In-game interaction, timer/poof, facility changes and relog still require manual testing. STOP here.
+
+
 ## Current milestone: resident home assignment + move-in (2026-09-21)
 - New design supersedes immediate recruitment-to-crystal relocation. The user verified the previous recruitment/relocation/admin baseline; new recruits now poof away and persist as NEEDS_HOME with their complete serialized entity state/UUID in independent `crossroaddimension:resident_homes` SavedData. No hidden live resident, staging dimension, forced chunks, or immediate realm arrival.
 - Hearth Settlement now contains individual selectable resident nodes. Needs a Home details expose Assign Home (button, U, or Enter again). The authenticated server issues an owner/resident-bound, nonstacking Residency Token. Its bed click is intercepted before vanilla bed behavior. Successful assignment consumes it; invalid use retains it and reports/stores the reason. Repeated requests reuse a matching inventory token.

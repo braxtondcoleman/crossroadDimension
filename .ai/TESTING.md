@@ -1,5 +1,16 @@
 # Testing Guide: Crossroad Dimension
 
+## Partner capabilities / Trader II — manual breakpoint (2026-09-21)
+Build and focused state/codec checks passed; gameplay is not yet verified.
+1. Open Hearth → Settlement → a moved-in Tanuki. Check Tier, home, usable space and facilities. Provide at least 20 free floor positions after furniture, the assigned bed, a chest/barrel and crafting table inside its claimed footprint. For existing claims, place furniture on formerly clear claimed floor; refresh with R.
+2. At Tier 1, full facilities must still leave II locked. Set `/crossroads settlement tier 2 tanuki:<uuid>` (Tab completes IDs). Without storage/crafting or enough space, II must remain locked with specific reasons.
+3. Satisfy all requirements; Hearth must show AVAILABLE. Press U/Enter or click Start Trader II. Check Working… then poof and Trader II after about three loaded seconds. Test keyboard-only refresh/start and mouse buttons.
+4. Without sneaking, interact with the owner’s Tanuki holding 16 bamboo: receive 4 sticks. At active Trader II, 3 string gives 6 scaffolding. Insufficient payment must not consume items; empty hand explains offers. Other players must not use this owner-only prototype exchange.
+5. Remove storage or crafting: Hearth must report inactive/missing facility and the string trade must fail without consuming payment. Replace it: II reactivates without another upgrade. Also check assigned-bed removal and blocked usable space. Furniture outside the saved claim must not count.
+6. Relog/reload with an earned upgrade; verify same home/resident/entity identity, tier, II and facilities. Try unloading/reloading during Working: no forced chunks, duplicate resident or lost pending project. Nearby player architecture, recruitment/cleanup, Guild and realm travel remain unchanged.
+STOP after this breakpoint; no further tiers or professions.
+
+
 This document describes how to verify and test mod features autonomously and in-game.
 Always remember: **Never claim something is verified just because it compiles.**
 

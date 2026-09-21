@@ -21,10 +21,10 @@ public record OpenHearthPayload(int loggingProgress, int miningProgress, String 
                 p.travelMenu.ifPresent(menu -> OpenCrystalMenuPayload.STREAM_CODEC.encode(b, menu));
                 b.writeBoolean(p.settlementFoundation);
                 b.writeVarInt(p.residentCapacity);
-                b.writeCollection(p.residents, (buf, r) -> { buf.writeUtf(r.id(), 64); buf.writeUtf(r.name(), 64); buf.writeUtf(r.service(), 128); buf.writeUtf(r.homeStatus(),32); buf.writeUtf(r.homeInfo(),4096); }); },
+                b.writeCollection(p.residents, (buf, r) -> { buf.writeUtf(r.id(), 64); buf.writeUtf(r.name(), 64); buf.writeUtf(r.service(), 128); buf.writeUtf(r.homeStatus(),32); buf.writeUtf(r.homeInfo(),4096); buf.writeUtf(r.partnerAction(),32); }); },
             b -> new OpenHearthPayload(b.readVarInt(), b.readVarInt(), b.readUtf(32), b.readUtf(32), b.readVarInt(),
                     b.readBoolean() ? Optional.of(OpenCrystalMenuPayload.STREAM_CODEC.decode(b)) : Optional.empty(), b.readBoolean(), b.readVarInt(),
-                    b.readList(buf -> new com.example.examplemod.settlement.SettlementResident(buf.readUtf(64), buf.readUtf(64), buf.readUtf(128), buf.readUtf(32), buf.readUtf(4096)))));
+                    b.readList(buf -> new com.example.examplemod.settlement.SettlementResident(buf.readUtf(64), buf.readUtf(64), buf.readUtf(128), buf.readUtf(32), buf.readUtf(4096), buf.readUtf(32)))));
     @Override public Type<OpenHearthPayload> type() { return TYPE; }
     public boolean eligible(int index) { return (eligibleTechniques & (1 << index)) != 0; }
 }

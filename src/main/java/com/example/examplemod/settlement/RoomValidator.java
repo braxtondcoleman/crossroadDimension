@@ -55,8 +55,9 @@ public final class RoomValidator {
             var feet=read(level,pos); var head=read(level,pos.above());
             if (hazardous(feet) || hazardous(head)) throw new IllegalStateException("The room contains water, fire, or another hazard.");
             boolean isBed=feet.getBlock() instanceof BedBlock;
+            boolean fixture=RoomFacilities.fixture(feet) && head.getCollisionShape(level,pos.above()).isEmpty();
             if (feet.getBlock() instanceof DoorBlock || head.getBlock() instanceof DoorBlock) continue;
-            if (!isBed && (floorDecorationHeight(level,pos)>0.125 || !head.getCollisionShape(level,pos.above()).isEmpty())) continue;
+            if (!isBed && !fixture && (floorDecorationHeight(level,pos)>0.125 || !head.getCollisionShape(level,pos.above()).isEmpty())) continue;
             if (Math.abs(pos.getX()-bed.getX())>MAX_RADIUS || Math.abs(pos.getZ()-bed.getZ())>MAX_RADIUS)
                 throw new IllegalStateException("Room opens outdoors or exceeds the bounded room radius. Add walls/doors.");
             var floor=read(level,pos.below());
@@ -74,7 +75,8 @@ public final class RoomValidator {
             footprint.add(pos.immutable()); volume+=roof;
             if (footprint.size()>MAX_FLOOR_CELLS || volume>MAX_INTERIOR_CELLS)
                 throw new IllegalStateException("Room is too large or not enclosed (maximum 64 floor positions / 256 interior cells).");
-            if (!isBed) usable++;
+            if (!isBed && !fixture) usable++;
+            if (fixture) continue; // Claim furniture reached from the interior; never traverse a furniture wall.
             for (Direction direction:Direction.Plane.HORIZONTAL) queue.add(pos.relative(direction));
         }
         if (usable<MIN_USABLE_AREA) throw new IllegalStateException("Room is too small: " + usable + " usable floor positions; need at least " + MIN_USABLE_AREA + " (excluding beds/furniture).");

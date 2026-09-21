@@ -15,7 +15,9 @@ abstract class EncounterBlockOwnershipMixin {
     @Inject(method = "setBlockState", at = @At("RETURN"))
     private void crossroaddimension$releaseReplacedCell(BlockPos pos, BlockState state, int flags,
                                                        CallbackInfoReturnable<BlockState> callback) {
-        if (callback.getReturnValue() != null && ((LevelChunk)(Object)this).getLevel() instanceof ServerLevel level)
+        if (callback.getReturnValue() != null && ((LevelChunk)(Object)this).getLevel() instanceof ServerLevel level) {
             EncounterManager.blockChanged(level, pos, callback.getReturnValue(), state);
+            com.example.examplemod.settlement.PartnerService.changed(level,pos);
+        }
     }
 }

@@ -30,7 +30,7 @@ public final class HearthScreen extends Screen {
 
     private final HearthNavigation navigation;
     private boolean foundationUnlocked, unlockPending;
-    private Button unlockButton, assignHomeButton;
+    private Button unlockButton, assignHomeButton, partnerButton, refreshButton;
     private final java.util.List<com.example.examplemod.settlement.SettlementResident> residents;
     // Opaque handoff to the existing travel UI; Hearth does not interpret realm state.
     private final java.util.Optional<com.example.examplemod.network.OpenCrystalMenuPayload> travelMenu;
@@ -79,6 +79,11 @@ public final class HearthScreen extends Screen {
         assignHomeButton = addRenderableWidget(Button.builder(Component.literal("Assign Home [U]"), b -> assignHome())
                 .bounds(panelLeft + 8, graphBottom - 24, width - panelLeft - 26, 20).build());
         assignHomeButton.visible = false;
+        partnerButton = addRenderableWidget(Button.builder(Component.literal("Start Trader II [U]"), b -> partnerAction(true))
+                .bounds(panelLeft + 8, graphBottom - 24, width - panelLeft - 26, 20).build());
+        refreshButton = addRenderableWidget(Button.builder(Component.literal("Refresh room [R]"), b -> partnerAction(false))
+                .bounds(panelLeft + 8, graphBottom - 48, width - panelLeft - 26, 20).build());
+        partnerButton.visible=false;refreshButton.visible=false;
         fitTree();
         if (!initialized) { panX = targetX; panY = targetY; zoom = targetZoom; initialized = true; }
         lastFrame = System.nanoTime();
@@ -115,6 +120,7 @@ public final class HearthScreen extends Screen {
 
     public void activate() {
         if (homeDetails()) { assignHome(); return; }
+        if (upgradeAvailable()) { partnerAction(true); return; }
         if (navigation.view() == HearthNavigation.View.OVERVIEW
                 && navigation.focused().id().equals("realm_travel") && travelMenu.isPresent()) {
             minecraft.setScreen(new CrossroadsCrystalScreen(travelMenu.get(), this));
@@ -133,12 +139,22 @@ public final class HearthScreen extends Screen {
     /** Shared keyboard/button action. No optimistic unlock or client-supplied progression state. */
     public void unlockFoundation() {
         if (homeDetails()) { assignHome(); return; }
+        if (upgradeAvailable()) { partnerAction(true); return; }
         if (!foundationDetails() || foundationUnlocked || unlockPending) return;
         unlockPending = true;
         net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(
                 new com.example.examplemod.network.UnlockSettlementFoundationPayload());
     }
 
+    private com.example.examplemod.settlement.SettlementResident residentDetails() {
+        if(!navigation.detailsOpen())return null;
+        return residents.stream().filter(r -> ("resident:"+r.id()).equals(navigation.focused().id())).findFirst().orElse(null);
+    }
+    private boolean upgradeAvailable() { var r=residentDetails();return r!=null && r.partnerAction().equals("AVAILABLE"); }
+    public void partnerAction(boolean start) {
+        var r=residentDetails();if(r==null || r.partnerAction().equals("NONE") || (start && !upgradeAvailable()))return;
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new com.example.examplemod.network.PartnerActionPayload(r.id(),start));
+    }
     private boolean homeDetails() {
         return navigation.detailsOpen() && residents.stream().anyMatch(r -> ("resident:"+r.id()).equals(navigation.focused().id()) && r.homeStatus().equals("NEEDS_HOME"));
     }
@@ -151,7 +167,7 @@ public final class HearthScreen extends Screen {
     public void updateHome(com.example.examplemod.network.ResidentHomeStatePayload payload) {
         for(int i=0;i<residents.size();i++) if(residents.get(i).id().equals(payload.resident())) {
             var r=residents.get(i);
-            var updated=new com.example.examplemod.settlement.SettlementResident(r.id(),r.name(),r.service(),payload.status(),payload.info());
+            var updated=new com.example.examplemod.settlement.SettlementResident(r.id(),r.name(),r.service(),payload.status(),payload.info(),payload.action());
             residents.set(i,updated);var node=HearthTree.residentNode(updated,i);
             for(int j=0;j<nodes.size();j++) if(nodes.get(j).id().equals(node.id())) nodes.set(j,node);
             navigation.updateNode(node);break;
@@ -339,7 +355,13 @@ public final class HearthScreen extends Screen {
         unlockButton.active = !foundationUnlocked && !unlockPending;
         unlockButton.setMessage(Component.literal(foundationUnlocked ? "UNLOCKED" : "Unlock free [U]"));
         assignHomeButton.visible = homeDetails();
-        int detailBottom = foundationDetails() || homeDetails() ? graphBottom - 30 : graphBottom;
+        var resident=residentDetails();
+        boolean partner=resident!=null && !resident.partnerAction().equals("NONE");
+        refreshButton.visible=partner;
+        partnerButton.visible=partner && !homeDetails() && !resident.partnerAction().equals("ACTIVE") && !resident.partnerAction().equals("INACTIVE");
+        partnerButton.active=upgradeAvailable();
+        partnerButton.setMessage(Component.literal(resident!=null && resident.partnerAction().equals("WORKING")?"Working...":"Start Trader II [U]"));
+        int detailBottom = partner ? graphBottom - 54 : foundationDetails() || homeDetails() ? graphBottom - 30 : graphBottom;
         g.enableScissor(panelLeft, 44, right, detailBottom);
 
         var selected = navigation.focused();
@@ -468,6 +490,7 @@ public final class HearthScreen extends Screen {
             case GLFW.GLFW_KEY_HOME -> overview();
             case GLFW.GLFW_KEY_F -> fitTree();
             case GLFW.GLFW_KEY_U -> unlockFoundation();
+            case GLFW.GLFW_KEY_R -> partnerAction(false);
             case GLFW.GLFW_KEY_EQUAL, GLFW.GLFW_KEY_KP_ADD -> zoomBy(1);
             case GLFW.GLFW_KEY_MINUS, GLFW.GLFW_KEY_KP_SUBTRACT -> zoomBy(-1);
             case GLFW.GLFW_KEY_PAGE_UP -> scrollDetails(-66);

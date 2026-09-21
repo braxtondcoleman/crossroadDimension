@@ -32,7 +32,11 @@ public class TravelNetwork {
                 .playToServer(GuildDeskActionPayload.TYPE, GuildDeskActionPayload.STREAM_CODEC, TravelNetwork::handleGuildDeskAction)
                 .playToClient(OpenGuildDeskPayload.TYPE, OpenGuildDeskPayload.STREAM_CODEC, TravelNetwork::handleOpenGuildDesk);
         // Hearth v5 adds resident home status/actions; travel payloads are unchanged.
-        event.registrar("5")
+        event.registrar("6")
+                .playToServer(PartnerActionPayload.TYPE, PartnerActionPayload.STREAM_CODEC, (payload,context) -> {
+                    if(context.player() instanceof net.minecraft.server.level.ServerPlayer player)context.enqueueWork(() ->
+                            com.example.examplemod.settlement.PartnerService.request(player,payload.resident(),payload.start()));
+                })
                 .playToServer(AssignResidentHomePayload.TYPE, AssignResidentHomePayload.STREAM_CODEC, (payload,context) -> {
                     if(context.player() instanceof ServerPlayer player) context.enqueueWork(() ->
                             com.example.examplemod.settlement.ResidentHomeService.issueToken(player,payload.resident()));

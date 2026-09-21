@@ -43,6 +43,18 @@ final class SettlementCommands {
                             return result(c, removed, removed ? "Resident record removed: " + id + ". Reopen Hearth to refresh."
                                     : "That resident is no longer in your Settlement. Run /crossroads settlement list again.");
                         })))
+                .then(Commands.literal("tier").then(Commands.argument("tier", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1,100))
+                        .then(Commands.argument("id", StringArgumentType.greedyString()).suggests((c,b) -> {
+                            for(var resident:SettlementSavedData.snapshot(c.getSource().getPlayerOrException()).residents())
+                                if(resident.id().startsWith(b.getRemaining()))b.suggest(resident.id());
+                            return b.buildFuture();
+                        }).executes(c -> {
+                            var player=c.getSource().getPlayerOrException();
+                            var id=resolveResidentId(SettlementSavedData.snapshot(player).residents(),StringArgumentType.getString(c,"id"));
+                            int tier=com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c,"tier");
+                            boolean changed=id!=null && com.example.examplemod.settlement.PartnerService.setTier(player,id,tier);
+                            return result(c,changed,changed?"Partner Tier set to " + tier + ".":"No partner home record found, or Settlement Foundation is locked.");
+                        }))))
                 .then(Commands.literal("list").executes(c -> {
                     var player = c.getSource().getPlayerOrException();
                     if (!HearthSavedData.get(player).foundationUnlocked(player.getUUID())) return result(c, false, "Unlock Settlement Foundation first.");

@@ -199,6 +199,8 @@ public class CrossroadDimension {
                 NeoForge.EVENT_BUS.register(new com.example.examplemod.settlement.ResidentHomeEvents());
                 net.minecraft.world.level.timers.TimerCallbacks.SERVER_CALLBACKS.register(
                         Identifier.fromNamespaceAndPath(MODID,"resident_move_in"), com.example.examplemod.settlement.MoveInCallback.CODEC);
+                net.minecraft.world.level.timers.TimerCallbacks.SERVER_CALLBACKS.register(
+                        Identifier.fromNamespaceAndPath(MODID,"partner_upgrade"), com.example.examplemod.settlement.PartnerUpgradeCallback.CODEC);
                 NeoForge.EVENT_BUS.register(new HarvesterPhantomEvents());
 
                 // Register the item to a creative tab
